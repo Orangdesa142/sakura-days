@@ -1,0 +1,1672 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Sakura Days — game anime visual novel dating simulator berbahasa Indonesia. Kenali Sakura, Yuki, dan Aoi, buat pilihanmu, dan raih ending terbaik di Festival Sakura. Gratis dimainkan di browser." />
+    <link rel="icon" type="image/png" href="img-f22e2aa0df.png" />
+    <!-- ============ PWA: supaya bisa di-install dari Chrome ============
+         Paket game ini menyertakan file PWA di dua tempat:
+         - Di root paket (sebelah index.html): sw.js dan manifest.json
+           versi root — dua file inilah yang di-upload ke root repository
+           GitHub Pages; service worker di root cakupannya meliputi
+           seluruh situs sehingga Chrome menawarkan tombol Install.
+         - Di folder assets/: assets/manifest.json (yang dirujuk halaman
+           ini; start_url & scope-nya relatif ke atas ../) dan
+           assets/sw.js (cadangan service worker).
+         Script PWA di akhir halaman mendaftarkan sw.js root lebih dulu
+         bila ada, dan jatuh ke assets/sw.js bila tidak ada.
+         ============================================================ -->
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#d6336c" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Sakura Days" />
+    <link rel="apple-touch-icon" href="img-e94e919d12.png" />
+    <title>Sakura Days — Anime Visual Novel Dating Simulator | Bibi Studio</title>
+
+    <!-- ============================================================
+         TEMPAT KODE GOOGLE ADSENSE
+         Setelah akun AdSense kamu disetujui, tempel kode iklan dari
+         Google di dalam kotak .ad-slot di bagian bawah halaman ini,
+         dan tempel script AdSense utama (adsbygoogle.js) tepat di sini.
+         ============================================================ -->
+
+    <style>
+      :root{
+        --pink:#f4538f; --pink-deep:#d6336c; --pink-soft:#ffe3ee; --pink-bg:#fff5f8;
+        --ink:#33222b; --ink-soft:#6d5561; --card:#ffffff; --line:#f6c9da;
+        --lav:#8b7fd4; --mint:#2fae7d;
+        --shadow:0 10px 30px rgba(214,51,108,.16);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --pink:#ff7fab; --pink-deep:#ff5c93; --pink-soft:#3d2231; --pink-bg:#1d1219;
+          --ink:#f7e8ee; --ink-soft:#c9a9b8; --card:#2a1a23; --line:#4a2c3c;
+          --shadow:0 10px 30px rgba(0,0,0,.45);
+        }
+      }
+      *{box-sizing:border-box}
+      html,body{margin:0;padding:0}
+      body{
+        font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
+        background:var(--pink-bg); color:var(--ink);
+        -webkit-tap-highlight-color:transparent;
+      }
+      button{font-family:inherit; cursor:pointer; min-height:44px; touch-action:manipulation}
+      .dialogue{touch-action:manipulation}
+      img{max-width:100%; display:block}
+
+      /* ---------- Kelopak sakura berjatuhan ---------- */
+      #petals{position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:60}
+      .petal{
+        position:absolute; top:-4vh; border-radius:80% 0 80% 0;
+        background:linear-gradient(135deg,#ffd3e4,#ff9ec2);
+        opacity:.85; animation:fall linear infinite;
+      }
+      @keyframes fall{
+        0%{transform:translate3d(0,-4vh,0) rotate(0deg)}
+        25%{transform:translate3d(3.5vw,26vh,0) rotate(140deg)}
+        50%{transform:translate3d(-2vw,52vh,0) rotate(260deg)}
+        75%{transform:translate3d(3vw,78vh,0) rotate(400deg)}
+        100%{transform:translate3d(-1vw,106vh,0) rotate(520deg)}
+      }
+      @media (prefers-reduced-motion: reduce){
+        .petal{animation:none; display:none}
+        *{animation-duration:.01ms !important; transition-duration:.01ms !important}
+      }
+
+      .wrap{max-width:1060px; margin:0 auto; padding:0 14px 40px}
+
+      /* ---------- Layar pembuka / Judul ---------- */
+      #titleScreen{position:relative}
+      .studio-bar{
+        text-align:center; padding:26px 10px 4px;
+      }
+      .studio-name{
+        display:inline-block; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+        font-size:clamp(20px,4.5vw,30px); color:var(--pink-deep);
+      }
+      .studio-name .heart{color:var(--pink); letter-spacing:0}
+      .studio-sub{margin:2px 0 0; color:var(--ink-soft); font-size:13px; letter-spacing:.28em; text-transform:uppercase}
+      .hero{
+        position:relative; margin-top:14px; border-radius:20px; overflow:hidden;
+        box-shadow:var(--shadow); border:3px solid var(--pink);
+      }
+      .hero img{width:100%; height:min(52vh,430px); object-fit:cover}
+      .hero-overlay{
+        position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end;
+        padding:20px; background:linear-gradient(to top, rgba(70,10,35,.72), rgba(70,10,35,0) 55%);
+        color:#fff;
+      }
+      .hero-overlay h1{
+        margin:0; font-size:clamp(30px,6.5vw,52px); line-height:1.05; font-weight:900;
+        text-shadow:0 3px 14px rgba(0,0,0,.45);
+      }
+      .hero-overlay h1 .days{color:#ffb9d2}
+      .hero-overlay p{margin:8px 0 0; max-width:560px; font-size:clamp(14px,2.6vw,17px); text-shadow:0 2px 8px rgba(0,0,0,.5)}
+      .title-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:16px}
+      .btn{
+        border:none; border-radius:999px; padding:12px 26px; font-size:16px; font-weight:700;
+        background:var(--pink-deep); color:#fff; box-shadow:0 6px 16px rgba(214,51,108,.35);
+      }
+      .btn:active{transform:scale(.97)}
+      .btn.ghost{background:var(--card); color:var(--pink-deep); border:2px solid var(--pink); box-shadow:none}
+      .btn.small{padding:8px 18px; font-size:14px; min-height:40px}
+
+      .chars{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:18px}
+      @media (max-width:640px){ .chars{grid-template-columns:1fr} }
+      .char-card{
+        background:var(--card); border:2px solid var(--line); border-radius:16px; overflow:hidden;
+        box-shadow:var(--shadow); text-align:left; padding:0; width:100%;
+      }
+      .char-card img{width:100%; height:230px; object-fit:cover; object-position:top}
+      @media (max-width:640px){ .char-card img{height:200px} }
+      .char-card .info{padding:12px 14px 14px}
+      .char-card h3{margin:0; font-size:19px}
+      .char-card .role{margin:2px 0 6px; font-size:13px; font-weight:700}
+      .char-card p{margin:0; font-size:14px; color:var(--ink-soft); line-height:1.45}
+      .c-sakura h3,.c-sakura .role{color:var(--pink-deep)}
+      .c-yuki h3,.c-yuki .role{color:var(--lav)}
+      .c-aoi h3,.c-aoi .role{color:var(--mint)}
+
+      .panel{
+        background:var(--card); border:2px solid var(--line); border-radius:16px;
+        padding:18px; margin-top:18px; box-shadow:var(--shadow);
+      }
+      .panel h2{margin:0 0 10px; font-size:20px; color:var(--pink-deep)}
+      .panel p,.panel li{font-size:15px; line-height:1.6; color:var(--ink)}
+      .panel ul{margin:6px 0; padding-left:20px}
+      .panel code{background:var(--pink-soft); padding:1px 6px; border-radius:6px; font-size:13px}
+      details.panel summary{font-weight:800; font-size:17px; color:var(--pink-deep); cursor:pointer; min-height:32px}
+      .hidden{display:none !important}
+
+      /* ---------- Ruang iklan ---------- */
+      .ad-slot{
+        margin-top:18px; border:2px dashed var(--pink); border-radius:14px; background:var(--pink-soft);
+        min-height:110px; display:flex; align-items:center; justify-content:center; text-align:center;
+        color:var(--ink-soft); font-size:14px; padding:14px;
+      }
+
+      /* ---------- Panggung game ---------- */
+      #gameScreen{padding-top:56px}
+      .hud{
+        display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:10px;
+      }
+      .day-badge{
+        background:var(--pink-deep); color:#fff; font-weight:800; border-radius:999px;
+        padding:8px 16px; font-size:14px;
+      }
+      .hearts{display:flex; gap:8px; flex-wrap:wrap}
+      .heart-chip{
+        display:flex; align-items:center; gap:6px; background:var(--card); border:2px solid var(--line);
+        border-radius:999px; padding:5px 12px 5px 6px; font-size:13px; font-weight:700;
+      }
+      .heart-chip img{width:26px; height:26px; border-radius:50%; object-fit:cover; object-position:top}
+      .heart-chip .pts{color:var(--pink-deep)}
+      .stage{
+        position:relative; border-radius:20px; overflow:hidden; border:3px solid var(--pink);
+        box-shadow:var(--shadow); height:min(74vh,620px); min-height:430px;
+        background:#f8c8da;
+      }
+      .stage-bg{position:absolute; inset:0; background-size:cover; background-position:center; background-color:#f3b8cf}
+      .bg-park{background-image:url("img-c0c7bde010.webp")}
+      .bg-classroom{background-image:url("img-3ccb8fdcf7.webp")}
+      .bg-library{background-image:url("img-869d86f16b.webp")}
+      .bg-field{background-image:url("img-20ae3eed95.webp")}
+      .bg-cafe{background-image:url("img-c0a8a273a9.webp")}
+      .bg-rooftop{background-image:url("img-549a6a8b78.webp")}
+      .bg-festival{background-image:url("img-e894a6bab0.webp")}
+      .bg-home{background-image:url("img-4941d1ce8c.webp")}
+      .bg-station{background-image:url("img-05e77eecde.webp")}
+      .bg-taman{background-image:url("img-2e56fcc7f4.webp")}
+
+      /* ---------- Peta Kota, Quest & Event ---------- */
+      .quest-bar{
+        display:flex; gap:10px; align-items:flex-start; background:var(--card); border:2px solid var(--pink);
+        border-radius:14px; padding:10px 14px; margin-bottom:10px; box-shadow:var(--shadow);
+      }
+      .quest-bar .q-label{font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--pink-deep); white-space:nowrap; padding-top:2px}
+      .quest-bar .q-title{font-weight:800; font-size:15px}
+      .quest-bar .q-desc{font-size:13px; color:var(--ink-soft); line-height:1.45}
+      .quest-bar .q-loc{font-size:12px; font-weight:700; color:var(--pink-deep); white-space:nowrap; padding-top:2px}
+      @media (max-width:640px){ .quest-bar{flex-wrap:wrap} }
+      .event-badge{
+        position:absolute; top:10px; left:10px; z-index:5; background:#33222b; color:#ffd3e4;
+        border:2px solid var(--pink); border-radius:999px; padding:6px 14px; font-size:13px; font-weight:800;
+        box-shadow:var(--shadow);
+      }
+      .town-map{
+        position:relative; border-radius:16px; overflow:hidden; border:3px solid var(--pink);
+        background:#cfe8d8; min-height:420px; box-shadow:var(--shadow);
+      }
+      .town-map svg{position:absolute; inset:0; width:100%; height:100%}
+      /* Pin peta: lencana ikon bulat berwarna per kategori + label kecil di
+         bawahnya + ujung penunjuk. Posisi tiap lokasi sudah diatur berjauhan
+         di data LOCATIONS supaya pin tidak tumpang tindih, termasuk di HP. */
+      .map-pin{
+        position:absolute; transform:translate(-50%,-100%); z-index:3; background:transparent; border:none;
+        padding:2px; min-height:0; display:flex; flex-direction:column; align-items:center; gap:3px;
+      }
+      .map-pin .pin-badge{
+        position:relative; width:38px; height:38px; border-radius:50%; background:#fff;
+        border:3px solid var(--pink); display:flex; align-items:center; justify-content:center;
+        font-size:19px; line-height:1; box-shadow:0 3px 8px rgba(60,20,40,.28);
+      }
+      .map-pin.cat-home .pin-badge{border-color:#f4538f}
+      .map-pin.cat-school .pin-badge{border-color:#8b7fd4}
+      .map-pin.cat-nature .pin-badge{border-color:#2fae7d}
+      .map-pin.cat-food .pin-badge{border-color:#e8933a}
+      .map-pin.cat-sport .pin-badge{border-color:#3a9ad9}
+      .map-pin.cat-transit .pin-badge{border-color:#64748b}
+      .map-pin.cat-festival .pin-badge{border-color:#d6336c}
+      .map-pin .pin-label{
+        background:var(--card); color:var(--ink); border:1.5px solid rgba(120,70,95,.35); border-radius:999px;
+        padding:2px 8px; font-size:11px; font-weight:800; white-space:nowrap; box-shadow:0 2px 5px rgba(0,0,0,.16);
+      }
+      .map-pin .pin-pointer{
+        width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent;
+        border-top:9px solid var(--pink-deep); margin-top:-2px; filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));
+      }
+      .map-pin.quest-target .pin-label{background:var(--pink-deep); color:#fff; border-color:var(--pink-deep)}
+      .map-pin.quest-target .pin-badge{animation:pinPulse 1.1s ease-in-out infinite}
+      @keyframes pinPulse{0%,100%{box-shadow:0 0 0 0 rgba(214,51,108,.45)}50%{box-shadow:0 0 0 9px rgba(214,51,108,0)}}
+      .map-pin.selected{z-index:6}
+      .map-pin.selected .pin-badge{transform:scale(1.18); outline:3px solid var(--pink-deep); outline-offset:1px}
+      .map-pin.selected .pin-label{background:var(--pink-soft); border-color:var(--pink-deep)}
+      .map-pin:hover .pin-badge{transform:scale(1.1)}
+      @media (max-width:560px){
+        .town-map{min-height:400px}
+        .map-pin .pin-badge{width:32px; height:32px; font-size:16px; border-width:2.5px}
+        .map-pin .pin-label{font-size:10px; padding:1px 6px}
+      }
+      .map-detail{
+        margin-top:12px; background:var(--pink-soft); border-radius:12px; padding:12px 14px; min-height:86px;
+      }
+      .map-detail h3{margin:0 0 4px; font-size:17px; color:var(--pink-deep)}
+      .map-detail p{margin:0; font-size:14px; line-height:1.55}
+      .map-detail .act{margin-top:6px; font-size:13px; font-weight:700}
+      .loc-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px}
+      @media (max-width:760px){ .loc-grid{grid-template-columns:repeat(2,1fr)} }
+      @media (max-width:480px){ .loc-grid{grid-template-columns:1fr} }
+      .loc-card{background:var(--card); border:2px solid var(--line); border-radius:12px; padding:10px 12px; text-align:left; width:100%}
+      .loc-card b{display:block; font-size:14px; color:var(--pink-deep)}
+      .loc-card span{font-size:13px; color:var(--ink-soft); line-height:1.45; display:block; margin-top:2px}
+      .quest-list{list-style:none; margin:8px 0 0; padding:0; counter-reset:q}
+      .quest-list li{
+        display:flex; gap:10px; padding:9px 10px; border-radius:10px; margin-bottom:6px;
+        background:var(--pink-soft); font-size:14px; line-height:1.5;
+      }
+      .quest-list li .q-num{
+        flex:0 0 auto; width:26px; height:26px; border-radius:50%; background:var(--card); border:2px solid var(--pink);
+        display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:var(--pink-deep);
+      }
+      .quest-list li.done{opacity:.62}
+      .quest-list li.done .q-num{background:var(--mint); border-color:var(--mint); color:#fff}
+      .quest-list li.active{outline:3px solid var(--pink); background:var(--card)}
+      .quest-list li .q-state{margin-left:auto; flex:0 0 auto; font-size:12px; font-weight:800; color:var(--pink-deep)}
+      .quest-list li.done .q-state{color:var(--mint)}
+      .event-list{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:10px}
+      @media (max-width:640px){ .event-list{grid-template-columns:1fr} }
+      .event-card{border:2px solid var(--line); border-radius:12px; padding:11px 13px; background:var(--card)}
+      .event-card b{color:var(--pink-deep); font-size:14px}
+      .event-card p{margin:4px 0 0 !important; font-size:13px !important; color:var(--ink-soft)}
+      /* Karakter tampil TANPA bingkai: tidak ada border, sudut kartu, atau
+         bayangan kotak. Tepian gambar memudar lembut memakai mask radial
+         supaya potret karakter menyatu langsung dengan latar adegan. */
+      .sprite{
+        position:absolute; left:50%; bottom:112px; transform:translateX(-50%);
+        height:min(78%,500px); aspect-ratio:3/4; object-fit:cover; object-position:top center;
+        border:none; border-radius:0; box-shadow:none; background:transparent;
+        -webkit-mask-image:radial-gradient(ellipse 52% 52% at 50% 48%, #000 66%, transparent 99%);
+        mask-image:radial-gradient(ellipse 52% 52% at 50% 48%, #000 66%, transparent 99%);
+        animation:bob 3.2s ease-in-out infinite;
+      }
+      @keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-7px)}}
+      .heart-pop{
+        position:absolute; left:50%; bottom:56%; transform:translateX(-50%);
+        font-size:30px; color:var(--pink-deep); pointer-events:none; opacity:0; z-index:5;
+      }
+      .heart-pop.show{animation:pop 1s ease-out}
+      @keyframes pop{0%{opacity:0; transform:translateX(-50%) translateY(10px) scale(.6)}25%{opacity:1}100%{opacity:0; transform:translateX(-50%) translateY(-46px) scale(1.25)}}
+      .dialogue{
+        position:absolute; left:10px; right:10px; bottom:10px; z-index:4;
+        background:rgba(30,8,20,.86); color:#fff; border-radius:14px; padding:14px 16px 12px;
+        min-height:132px; cursor:pointer; border:2px solid rgba(255,158,194,.55);
+      }
+      .speaker{
+        display:inline-block; background:var(--pink-deep); color:#fff; font-weight:800; font-size:14px;
+        border-radius:8px; padding:3px 12px; margin-bottom:7px;
+      }
+      .speaker.narration{background:#5b4353}
+      .dialogue p{margin:0; font-size:clamp(15px,2.6vw,18px); line-height:1.55; min-height:52px}
+      .next-hint{text-align:right; font-size:12px; color:#ffb9d2; margin-top:4px; animation:blink 1.2s infinite}
+      @keyframes blink{0%,100%{opacity:.35}50%{opacity:1}}
+      .choices{
+        position:absolute; inset:0; z-index:6; display:flex; flex-direction:column; gap:10px;
+        align-items:center; justify-content:center; padding:18px; background:rgba(40,5,22,.45);
+      }
+      .choices button{
+        width:min(520px,100%); background:var(--card); color:var(--ink); border:2px solid var(--pink);
+        border-radius:14px; padding:13px 16px; font-size:16px; font-weight:600; text-align:center;
+        box-shadow:var(--shadow);
+      }
+      .choices button:active{transform:scale(.98)}
+      .controls{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+      .controls button{
+        background:var(--card); color:var(--pink-deep); border:2px solid var(--pink);
+        border-radius:999px; padding:8px 18px; font-weight:700; font-size:14px;
+      }
+      #rotateHint{
+        display:none; margin-top:10px; background:var(--pink-soft); border:2px solid var(--pink);
+        border-radius:12px; padding:10px 14px; font-size:14px; text-align:center; font-weight:600;
+      }
+      @media (orientation:portrait) and (max-width:700px){
+        body.playing #rotateHint{display:block}
+        body.playing .stage{height:62vh}
+      }
+
+      /* ---------- Layar Peta Perjalanan (di dalam game) ---------- */
+      #mapScreen{padding-top:56px}
+      .map-screen-head h2{margin:0 0 4px; font-size:22px; color:var(--pink-deep)}
+      .map-screen-head p{margin:0 0 10px; font-size:14px; color:var(--ink-soft); line-height:1.55}
+      .map-pin .pin-face{
+        width:24px; height:24px; border-radius:50%; object-fit:cover; object-position:top;
+        border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.3); background:#fff;
+      }
+      .map-pin .pin-faces{display:flex; gap:2px; justify-content:center; margin-top:-12px; z-index:2}
+      @media (max-width:560px){ .map-pin .pin-face{width:20px; height:20px} }
+      /* ---------- Bilah tombol pojok kanan atas (Quest & Simpan) ---------- */
+      #cornerBar{
+        position:fixed; top:calc(8px + env(safe-area-inset-top, 0px)); right:10px; z-index:70;
+        display:flex; gap:6px;
+      }
+      #cornerBar button{
+        border:2px solid var(--pink-deep); background:var(--card); color:var(--pink-deep);
+        border-radius:999px; padding:7px 13px; font-size:13px; font-weight:800; min-height:40px;
+        box-shadow:0 4px 12px rgba(120,30,70,.25);
+      }
+      #cornerBar button:active{transform:scale(.96)}
+      #cornerBar #btnSaveTop{background:var(--pink-deep); color:#fff}
+      /* ---------- Toast pemberitahuan ---------- */
+      #toast{
+        position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%) translateY(20px);
+        z-index:90; background:#33222b; color:#ffe3ee; border:2px solid var(--pink); border-radius:12px;
+        padding:11px 18px; font-size:14px; font-weight:700; max-width:min(92vw,480px); text-align:center;
+        opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; box-shadow:var(--shadow);
+      }
+      #toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+      .here-row{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+      .here-chip{
+        display:inline-flex; align-items:center; gap:6px; background:var(--card); color:var(--ink);
+        border:2px solid var(--pink); border-radius:999px; padding:3px 10px 3px 4px; font-size:12px; font-weight:800;
+      }
+      .here-chip img{width:22px; height:22px; border-radius:50%; object-fit:cover; object-position:top}
+      .here-none{font-size:13px; color:var(--ink-soft); margin-top:8px}
+      .travel-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+      .travel-actions .btn{box-shadow:none}
+      .map-legend{display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:10px; font-size:12px; color:var(--ink-soft)}
+
+      /* ---------- Ending ---------- */
+      #endingScreen{text-align:center; padding-top:22px}
+      #endingScreen .panel{max-width:640px; margin-left:auto; margin-right:auto}
+      #endingImg{width:min(300px,80vw); margin:0 auto; border-radius:16px; border:3px solid var(--pink); box-shadow:var(--shadow)}
+      .end-stats{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:14px 0}
+
+      /* ---------- Backlog ---------- */
+      .modal{
+        position:fixed; inset:0; z-index:80; background:rgba(30,5,18,.6);
+        display:flex; align-items:center; justify-content:center; padding:16px;
+      }
+      .modal-box{
+        background:var(--card); color:var(--ink); border-radius:16px; max-width:560px; width:100%;
+        max-height:78vh; overflow:auto; padding:18px; border:2px solid var(--pink);
+      }
+      .modal-box h3{margin:0 0 10px; color:var(--pink-deep)}
+      .modal-box .log-line{font-size:14px; line-height:1.5; margin:0 0 8px}
+      .modal-box .log-line b{color:var(--pink-deep)}
+
+      footer.site{margin-top:26px; text-align:center; color:var(--ink-soft); font-size:13px; line-height:1.6}
+    </style>
+  </head>
+  <body>
+    <div id="petals" aria-hidden="true"></div>
+
+    <!-- Bilah pojok kanan atas: Quest, Simpan & Muat progres (tampil saat bermain / di peta) -->
+    <div id="cornerBar" class="hidden">
+      <button type="button" id="btnQuestTop">🎯 Quest</button>
+      <button type="button" id="btnSaveTop">💾 Simpan</button>
+      <button type="button" id="btnLoadTop">📂 Muat</button>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <input type="file" id="loadFile" accept=".json,application/json" class="hidden" aria-label="Pilih file simpanan Sakura Days" />
+
+    <div class="wrap">
+
+      <!-- ================= LAYAR PEMBUKA ================= -->
+      <section id="titleScreen">
+        <div class="studio-bar">
+          <span class="studio-name">Bibi <span class="heart">♥</span> Studio</span>
+          <p class="studio-sub">presents</p>
+        </div>
+
+        <div class="hero">
+          <img src="img-e894a6bab0.webp" alt="Halaman sekolah dengan pohon sakura dan lampion festival saat matahari terbenam" />
+          <div class="hero-overlay">
+            <h1>Sakura <span class="days">Days</span></h1>
+            <p>Visual novel dating simulator: lima hari menjelang Festival Sakura, tiga gadis, dan pilihan-pilihan kecil yang menentukan dengan siapa kamu menonton kembang api.</p>
+            <div class="title-actions">
+              <button class="btn" id="btnStart" type="button">▶ Mulai Bermain</button>
+              <button class="btn ghost" id="btnInstall" type="button">📲 Install Aplikasi</button>
+              <button class="btn ghost" id="btnHow" type="button">Cara Bermain</button>
+              <button class="btn ghost" id="btnMapTitle" type="button">🗺️ Peta &amp; Quest</button>
+              <button class="btn ghost" id="btnLoadTitle" type="button">📂 Muat Simpanan</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="chars" aria-label="Pilih karakter untuk melihat profilnya">
+          <button class="char-card c-sakura" type="button" data-profile="sakura">
+            <img src="img-a471d5dd76.webp" alt="Sakura Hanami, gadis berambut merah muda dengan pita kembar" />
+            <span class="info" style="display:block">
+              <h3>Sakura Hanami</h3>
+              <p class="role">Ketua OSIS · Ceria &amp; Hangat</p>
+              <p>Selalu tersenyum dan sibuk menyiapkan festival. Di balik semangatnya, ia menyimpan satu keinginan sederhana.</p>
+            </span>
+          </button>
+          <button class="char-card c-yuki" type="button" data-profile="yuki">
+            <img src="img-ed3dd9f191.webp" alt="Yuki Shiraishi, gadis berambut perak-biru memeluk sebuah buku" />
+            <span class="info" style="display:block">
+              <h3>Yuki Shiraishi</h3>
+              <p class="role">Pustakawati · Pemalu &amp; Lembut</p>
+              <p>Lebih nyaman di antara rak buku daripada keramaian. Tapi cerita favoritnya selalu tentang keberanian.</p>
+            </span>
+          </button>
+          <button class="char-card c-aoi" type="button" data-profile="aoi">
+            <img src="img-a6539807be.webp" alt="Aoi Midori, gadis berambut teal pendek dengan senyum percaya diri" />
+            <span class="info" style="display:block">
+              <h3>Aoi Midori</h3>
+              <p class="role">Bintang Lari · Galak di Luar, Manis di Dalam</p>
+              <p>Kapten klub atletik yang tak pernah mau kalah — kecuali soal mengatakan perasaannya sendiri.</p>
+            </span>
+          </button>
+        </div>
+
+        <div class="panel hidden" id="howPanel">
+          <h2>Cara Bermain</h2>
+          <ul>
+            <li>Ketuk kotak dialog (atau tekan tombol <b>Lanjut</b>) untuk meneruskan cerita.</li>
+            <li>Ikuti <b>Quest</b> di bagian atas layar game: cerita berjalan bertahap dari kamu pindah ke Kota Hanasaki, hari pertama sekolah, sampai malam Festival Sakura.</li>
+            <li>Setelah adegan cerita pembuka selesai, kamu langsung dibawa ke <b>Peta Kota</b>. Dari peta, ketuk pin tujuan quest (yang berdenyut) untuk melanjutkan cerita.</li>
+            <li>Mau bertemu karakter tertentu? Ketuk <b>ikon rumahnya</b> di peta lalu tekan tombol kunjungannya — atau temui dia di tempat ia sedang berada: wajah karakter yang sedang ada di suatu lokasi tampil di pin lokasi itu (misalnya Yuki di perpustakaan, Aoi di lapangan, Sakura di kafe atau taman saat ada aktivitas/event).</li>
+            <li>Tekan tombol <b>Peta — Bepergian</b> di dalam game kapan saja untuk kembali ke peta dan berkeliling kota.</li>
+            <li>Di <b>pojok kanan atas</b> ada tombol <b>🎯 Quest</b> untuk melihat daftar quest &amp; event dan progresmu, dan tombol <b>💾 Simpan</b> untuk menyimpan progres permainan sebagai file simpanan. Simpan file itu baik-baik — nanti lanjutkan permainan lewat tombol <b>📂 Muat</b> dan pilih file simpananmu.</li>
+            <li>Saat pilihan muncul, jawabanmu menambah atau mengurangi <b>poin hati ♥</b> tiap gadis.</li>
+            <li>Kumpulkan minimal <b>6 poin hati</b> dari satu gadis untuk membuka ending terbaik bersamanya di malam festival.</li>
+            <li>Ada 4 ending berbeda: satu untuk tiap gadis, dan satu ending sendiri. Mainkan lagi dan coba pilihan lain!</li>
+            <li>Di HP, game langsung bisa dimainkan dalam posisi apa pun. Putar HP ke posisi horizontal (landscape) bila ingin panggung tampil lebih lebar.</li>
+            <li>Mau main seperti aplikasi? Tekan tombol <b>📲 Install Aplikasi</b> di layar pembuka (atau buka menu Chrome <b>⋮</b> lalu pilih <b>Install aplikasi / Tambahkan ke Layar Utama</b>). Ikon Sakura Days akan muncul di layar utama HP kamu dan game bisa dibuka tanpa bilah alamat browser — bahkan tetap bisa dimainkan saat offline setelah pertama kali dibuka.</li>
+          </ul>
+        </div>
+
+        <!-- ================= PETA KOTA ================= -->
+        <div class="panel" id="mapPanel">
+          <h2>🗺️ Peta Kota Hanasaki</h2>
+          <p>Ini kota tempat ceritamu berlangsung. Ada rumah barumu, rumah Sakura, Yuki, dan Aoi, SMA Hanasaki di atas bukit, stasiun tempat kamu tiba, taman sakura, dan tempat-tempat event. Ketuk pin di peta untuk melihat isi tiap lokasi. Pin yang berdenyut menandai tujuan quest yang sedang aktif saat kamu bermain.</p>
+          <div class="town-map" data-map="title" role="group" aria-label="Peta Kota Hanasaki"></div>
+          <div class="map-detail" data-detail="title">
+            <h3>🏠 Rumah Kamu — Rumah Barumu</h3>
+            <p>Rumah kecil di lingkungan sakura tempat kamu tinggal sejak pindah ke Hanasaki. Semua kardus pindahanmu ada di sini — dan petualanganmu dimulai dari pintu rumah ini.</p>
+            <p class="act">Aktivitas &amp; event: beres-beres pindahan, malam pertama, berangkat sekolah tiap pagi.</p>
+          </div>
+          <div class="loc-grid" id="locGridTitle"></div>
+        </div>
+
+        <!-- ================= QUEST & EVENT ================= -->
+        <div class="panel" id="questPanel">
+          <h2>🎯 Quest Bertahap — Dari Pindahan Sampai Festival</h2>
+          <p>Cerita sekarang berjalan seperti perjalanan sungguhan: kamu tidak langsung mulai di sekolah, tapi dari hari kamu <b>pindah ke Kota Hanasaki</b>. Selesaikan quest satu per satu — quest aktif ditandai di peta dan di atas layar game.</p>
+          <ol class="quest-list" id="questListTitle"></ol>
+          <h2 style="margin-top:20px">✨ Event-Event Khusus</h2>
+          <p>Di titik-titik tertentu, event khusus akan muncul dan ditandai lencana <b>“Event Khusus”</b> di pojok panggung. Event ini memberi momen ekstra dan peluang poin hati tambahan:</p>
+          <div class="event-list" id="eventListTitle"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Tentang Game Ini</h2>
+          <p><b>Sakura Days</b> adalah game anime visual novel dating simulator gratis yang dimainkan langsung di browser, tanpa unduh dan tanpa daftar. Kamu berperan sebagai siswa yang baru <b>pindah ke Kota Hanasaki</b>: tiba di stasiun, beres-beres rumah baru, kenalan dengan tetangga, lalu menjalani hari pertama di SMA Hanasaki. Ikuti quest bertahap di Peta Kota Hanasaki — dari rumahmu, rumah Sakura, Yuki, dan Aoi, sekolah, perpustakaan, lapangan, taman, sampai area festival. Dalam lima hari menjelang Festival Sakura, kamu akan membantu Sakura menyiapkan festival, menemani Yuki di perpustakaan yang tenang, dan berlatih bersama Aoi di lapangan, diselingi event-event khusus seperti hujan sore di perpustakaan dan lomba lari antar sekolah. Setiap pilihan dialog mengubah kedekatanmu dengan mereka — dan di malam terakhir, di bawah kembang api, satu undangan darimu akan menentukan akhir cerita.</p>
+          <p>Cerita ditulis dalam Bahasa Indonesia dengan tiga rute karakter dan empat ending, cocok dimainkan santai sekitar 10–15 menit per sesi.</p>
+        </div>
+
+        <!-- RUANG IKLAN: tempel kode unit iklan AdSense kamu di dalam kotak ini -->
+        <div class="ad-slot" aria-label="Ruang iklan">
+          <span>Ruang Iklan<br /><small>Tempel kode Google AdSense di sini setelah situsmu disetujui.</small></span>
+        </div>
+
+        <details class="panel">
+          <summary>📖 Panduan untuk Pemilik Situs: Hosting &amp; AdSense</summary>
+          <p><b>1. Hosting gratis di GitHub Pages:</b> buat repo baru di GitHub, unggah file <code>index.html</code> dan folder <code>assets</code>, lalu aktifkan <i>Settings → Pages → Deploy from branch (main)</i>. Situsmu online di alamat <code>username.github.io/nama-repo</code>.</p>
+          <p><b>2. Hosting di Glitch:</b> buat proyek baru, unggah file yang sama, dan bagikan link proyekmu. Pastikan file gambar tetap di dalam folder <code>assets</code>.</p>
+          <p><b>3. Mendaftar Google AdSense:</b> kamu perlu akun AdSense sendiri dan situs dengan alamat/domain yang bisa diverifikasi Google. Daftarkan alamat situsmu, tunggu peninjauan dan persetujuan dari Google, lalu tempel script AdSense di bagian <code>&lt;head&gt;</code> file ini (sudah ada penandanya di dalam kode) dan kode unit iklan di kotak “Ruang Iklan” di atas.</p>
+          <p><b>Catatan jujur:</b> game ini saja tidak otomatis menghasilkan uang. Penghasilan iklan tergantung persetujuan Google dan jumlah pengunjung yang bermain, jadi promosikan link game-mu agar makin banyak yang datang.</p>
+          <p><b>4. Jadikan PWA — bisa di-install dari Chrome:</b> game ini sudah dilengkapi file PWA: <code>manifest.json</code> (nama &amp; ikon aplikasi), <code>sw.js</code> (service worker supaya bisa dibuka offline), dan ikon <code>icon-192.png</code> / <code>icon-512.png</code>. File <code>sw.js</code> dan <code>manifest.json</code> tersedia <b>dua kali</b> di paket ini: di root paket (sebelah <code>index.html</code>) dan di dalam folder <code>assets</code>. Agar Chrome menawarkan tombol install, lakukan ini di repository GitHub Pages game ini:</p>
+          <ul>
+            <li>Unggah <code>index.html</code>, file <code>sw.js</code> dan <code>manifest.json</code> yang di root paket, dan <b>seluruh folder <code>assets</code></b>, lalu aktifkan Pages. Jadi di root repository ada empat hal: <code>index.html</code>, <code>sw.js</code>, <code>manifest.json</code>, dan folder <code>assets</code>.</li>
+            <li>Kenapa <code>sw.js</code> harus ada di root? Service worker hanya bisa mengendalikan halaman yang berada dalam cakupannya. Salinan di root membuat cakupannya meliputi seluruh situs — itulah yang membuat Chrome menampilkan pilihan install dan membuat game bisa dibuka offline. Salinan di folder <code>assets</code> adalah cadangan; biarkan tetap ada. (Kalau file root sampai hilang, pakai tombol unduh di bawah untuk mengambilnya lagi.)</li>
+            <li>Buka alamat GitHub Pages game ini di Chrome (HP atau komputer), tunggu beberapa detik, lalu buka menu <b>⋮</b> → <b>Install aplikasi</b> / <b>Tambahkan ke Layar Utama</b>. Tombol <b>📲 Install Aplikasi</b> di layar pembuka game juga akan memunculkan tawaran install yang sama bila Chrome sudah menyediakannya.</li>
+            <li>Terakhir, arahkan tombol <b>“Main di Browser”</b> di halaman download Sakura Days ke alamat GitHub Pages game ini, supaya pengunjung halaman download bisa langsung membuka dan meng-install game-nya.</li>
+          </ul>
+          <p>
+            <button class="btn small" id="btnDownloadSw" type="button">⬇️ Unduh sw.js (untuk root repo)</button>
+            <button class="btn small ghost" id="btnDownloadManifest" type="button">⬇️ Unduh manifest.json (versi root, cadangan)</button>
+          </p>
+          <p><small>Catatan: halaman game ini merujuk <code>assets/manifest.json</code> (isinya setara dengan versi root, hanya jalurnya yang disesuaikan), jadi mengunggah <code>manifest.json</code> root tidak mengubah apa pun untuk pengunjung — file itu disertakan supaya paket GitHub Pages-nya lengkap dan siap pakai. Yang wajib ada di root adalah <code>sw.js</code>.</small></p>
+        </details>
+      </section>
+
+      <!-- ================= LAYAR GAME ================= -->
+      <section id="gameScreen" class="hidden">
+        <div class="hud">
+          <span class="day-badge" id="dayBadge">Hari 1 — Pagi</span>
+          <div class="hearts">
+            <span class="heart-chip"><img src="img-a471d5dd76.webp" alt="" /> Sakura <span class="pts" id="pts-sakura">♥ 0</span></span>
+            <span class="heart-chip"><img src="img-ed3dd9f191.webp" alt="" /> Yuki <span class="pts" id="pts-yuki">♥ 0</span></span>
+            <span class="heart-chip"><img src="img-a6539807be.webp" alt="" /> Aoi <span class="pts" id="pts-aoi">♥ 0</span></span>
+          </div>
+        </div>
+
+        <div class="quest-bar" id="questBar" aria-live="polite">
+          <span class="q-label">🎯 Quest <span id="questNum">1/10</span></span>
+          <span style="flex:1; min-width:180px">
+            <span class="q-title" id="questTitle">Pindah ke Kota Hanasaki</span><br />
+            <span class="q-desc" id="questDesc">Tiba di Stasiun Hanasaki dan temukan rumah barumu.</span>
+          </span>
+          <span class="q-loc" id="questLoc">📍 Stasiun Hanasaki</span>
+        </div>
+
+        <div class="stage" id="stage">
+          <div class="stage-bg bg-station" id="stageBg"></div>
+          <div class="event-badge hidden" id="eventBadge">✨ Event Khusus</div>
+          <img class="sprite hidden" id="sprite" src="img-a471d5dd76.webp" alt="" />
+          <div class="heart-pop" id="heartPop">♥ +2</div>
+          <div class="choices hidden" id="choices"></div>
+          <div class="dialogue" id="dialogueBox" role="button" aria-label="Ketuk untuk melanjutkan cerita">
+            <span class="speaker narration" id="speaker">Narasi</span>
+            <p id="dialogueText"></p>
+            <div class="next-hint" id="nextHint">ketuk untuk lanjut ▼</div>
+          </div>
+        </div>
+
+        <p id="rotateHint">📱 Putar HP kamu ke posisi horizontal (landscape) supaya panggung game tampil penuh.</p>
+
+        <div class="controls">
+          <button type="button" id="btnNext">Lanjut ▶</button>
+          <button type="button" id="btnMapGame">🗺️ Peta — Bepergian</button>
+          <button type="button" id="btnAuto">Otomatis: Mati</button>
+          <button type="button" id="btnLog">Riwayat</button>
+          <button type="button" id="btnRestart">Ulang dari Awal</button>
+          <button type="button" id="btnHome">Menu Utama</button>
+        </div>
+      </section>
+
+      <!-- ================= LAYAR PETA PERJALANAN ================= -->
+      <section id="mapScreen" class="hidden">
+        <div class="map-screen-head">
+          <h2>🗺️ Peta Kota Hanasaki — Mau ke Mana?</h2>
+          <p id="travelHint">Ketuk pin lokasi untuk melihat siapa yang sedang ada di sana. Ketuk ikon rumah Sakura, Yuki, atau Aoi untuk mengunjungi mereka, atau temui mereka di tempat mereka sedang beraktivitas. Pin yang berdenyut adalah tujuan quest — pergi ke sana untuk melanjutkan cerita.</p>
+        </div>
+        <div class="quest-bar" aria-live="polite">
+          <span class="q-label">🎯 Quest <span id="mapQuestNum">1/10</span></span>
+          <span style="flex:1; min-width:180px">
+            <span class="q-title" id="mapQuestTitle">Pindah ke Kota Hanasaki</span><br />
+            <span class="q-desc" id="mapQuestDesc"></span>
+          </span>
+          <span class="q-loc" id="mapQuestLoc"></span>
+        </div>
+        <div class="town-map" data-map="travel" role="group" aria-label="Peta Kota Hanasaki — pilih tujuan perjalananmu"></div>
+        <div class="map-legend">
+          <span>🏠 Lencana ikon = tiap lokasi kota, ketuk untuk berkunjung / melihat isi lokasi</span>
+          <span>🙂 Wajah kecil di bawah lencana = karakter yang sedang ada di lokasi itu</span>
+          <span>💓 Lencana berdenyut = tujuan quest</span>
+        </div>
+        <div class="map-detail" data-detail="travel">
+          <h3>Pilih lokasi di peta</h3>
+          <p>Ketuk pin mana pun: rumah karakter untuk berkunjung, atau lokasi lain untuk melihat siapa yang sedang berada di sana.</p>
+        </div>
+        <div class="controls">
+          <button type="button" id="btnTravelContinue">▶ Lanjutkan Cerita</button>
+          <button type="button" id="btnTravelBack">Kembali ke Adegan</button>
+        </div>
+      </section>
+
+      <!-- ================= LAYAR ENDING ================= -->
+      <section id="endingScreen" class="hidden">
+        <div class="panel">
+          <h2 id="endingTitle">Ending</h2>
+          <img id="endingImg" src="img-e894a6bab0.webp" alt="" />
+          <p id="endingText" style="margin-top:14px"></p>
+          <div class="end-stats" id="endingStats"></div>
+          <div class="title-actions" style="justify-content:center">
+            <button class="btn" id="btnAgain" type="button">↻ Main Lagi</button>
+            <button class="btn ghost" id="btnHome2" type="button">Menu Utama</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site">
+        Sakura Days © Bibi Studio — Visual novel dating simulator gratis di browser.<br />
+        Semua karakter adalah fiksi dan berusia 18 tahun ke atas dalam cerita ini.
+      </footer>
+    </div>
+
+    <!-- Modal peta & quest -->
+    <div class="modal hidden" id="mapModal">
+      <div class="modal-box" style="max-width:720px">
+        <h3>🗺️ Peta Kota Hanasaki &amp; Quest</h3>
+        <div class="town-map" data-map="modal" role="group" aria-label="Peta Kota Hanasaki"></div>
+        <div class="map-detail" data-detail="modal">
+          <h3>🏠 Rumah Kamu — Rumah Barumu</h3>
+          <p>Rumah kecil di lingkungan sakura tempat kamu tinggal sejak pindah ke Hanasaki.</p>
+          <p class="act">Aktivitas &amp; event: beres-beres pindahan, malam pertama, berangkat sekolah tiap pagi.</p>
+        </div>
+        <h3 style="margin-top:16px">🎯 Daftar Quest</h3>
+        <ol class="quest-list" id="questListModal"></ol>
+        <h3 style="margin-top:16px">✨ Event Khusus</h3>
+        <div class="event-list" id="eventListModal"></div>
+        <button class="btn small" id="btnCloseMap" type="button" style="margin-top:14px">Tutup Peta</button>
+      </div>
+    </div>
+
+    <!-- Modal quest (tombol Quest di pojok kanan atas) -->
+    <div class="modal hidden" id="questModal">
+      <div class="modal-box" style="max-width:640px">
+        <h3>🎯 Quest Kamu</h3>
+        <p class="log-line" id="questModalSummary"></p>
+        <div class="end-stats" id="questModalHearts" style="justify-content:flex-start"></div>
+        <ol class="quest-list" id="questListTop"></ol>
+        <h3 style="margin-top:16px">✨ Event Khusus</h3>
+        <div class="event-list" id="eventListTop"></div>
+        <button class="btn small" id="btnCloseQuest" type="button" style="margin-top:14px">Tutup</button>
+      </div>
+    </div>
+
+    <!-- Modal riwayat -->
+    <div class="modal hidden" id="logModal">
+      <div class="modal-box">
+        <h3>Riwayat Percakapan</h3>
+        <div id="logBody"></div>
+        <button class="btn small" id="btnCloseLog" type="button" style="margin-top:10px">Tutup</button>
+      </div>
+    </div>
+
+    <!-- Modal profil karakter -->
+    <div class="modal hidden" id="profileModal">
+      <div class="modal-box" style="text-align:center">
+        <img id="profileImg" src="img-a471d5dd76.webp" alt="" style="width:min(260px,70vw); margin:0 auto; border-radius:14px; border:3px solid var(--pink)" />
+        <h3 id="profileName" style="margin-top:12px"></h3>
+        <p id="profileText" style="font-size:15px; line-height:1.6"></p>
+        <button class="btn small" id="btnCloseProfile" type="button">Tutup</button>
+      </div>
+    </div>
+
+    <!-- Modal cara install (PWA) -->
+    <div class="modal hidden" id="installModal">
+      <div class="modal-box">
+        <h3>📲 Install Sakura Days</h3>
+        <p class="log-line">Supaya Sakura Days tampil seperti aplikasi dengan ikon di layar utama:</p>
+        <p class="log-line"><b>Di Chrome Android:</b> ketuk menu <b>⋮</b> di kanan atas Chrome, pilih <b>“Install aplikasi”</b> atau <b>“Tambahkan ke Layar Utama”</b>, lalu ketuk <b>Install</b>.</p>
+        <p class="log-line"><b>Di Chrome komputer:</b> klik ikon install di ujung kanan bilah alamat, atau buka menu <b>⋮</b> → <b>“Simpan dan bagikan”</b> → <b>“Install Sakura Days”</b>.</p>
+        <p class="log-line">Kalau pilihan install belum muncul, tunggu beberapa detik setelah halaman terbuka penuh lalu coba lagi — Chrome menawarkannya setelah game selesai dimuat. Setelah ter-install, game bisa dibuka dari ikon di layar utama dan tetap bisa dimainkan saat offline.</p>
+        <button class="btn small" id="btnCloseInstall" type="button" style="margin-top:10px">Tutup</button>
+      </div>
+    </div>
+
+    <script>
+      /* ================= Kelopak sakura ================= */
+      (function makePetals(){
+        var box = document.getElementById('petals');
+        var N = 16;
+        for (var i=0;i<N;i++){
+          var p = document.createElement('span');
+          p.className = 'petal';
+          var size = 9 + Math.random()*11;
+          p.style.width = size+'px'; p.style.height = size*0.82+'px';
+          p.style.left = (Math.random()*100)+'vw';
+          p.style.animationDuration = (8 + Math.random()*9)+'s';
+          p.style.animationDelay = (-Math.random()*14)+'s';
+          p.style.opacity = (0.45 + Math.random()*0.45).toFixed(2);
+          box.appendChild(p);
+        }
+      })();
+
+      /* ================= Data karakter ================= */
+      var CHAR = {
+        sakura:{name:'Sakura', img:'img-a471d5dd76.webp', full:'Sakura Hanami — Ketua OSIS, 18 tahun. Ceria, pekerja keras, dan diam-diam ingin sekali bisa menikmati festival sebagai pengunjung biasa, bukan panitia. Suka: melon pan dan teh hangat. Tips: hargai kerja kerasnya dan tawarkan bantuan dengan tulus.'},
+        yuki:{name:'Yuki', img:'img-ed3dd9f191.webp', full:'Yuki Shiraishi — Penjaga perpustakaan, 18 tahun. Pemalu dan lembut, menulis cerita pendek yang belum pernah ia tunjukkan ke siapa pun. Suka: novel fantasi dan hujan sore. Tips: dengarkan baik-baik dan jangan mengejek hal yang ia sukai.'},
+        aoi:{name:'Aoi', img:'img-a6539807be.webp', full:'Aoi Midori — Kapten klub atletik, 18 tahun. Cepat, kompetitif, dan gengsinya setinggi langit — tapi selalu datang pertama saat temannya butuh bantuan. Suka: lari pagi dan es krim soda. Tips: tantang dia dengan sportif dan puji usahanya, bukan hanya hasilnya.'}
+      };
+
+      /* ================= Peta kota, quest & event =================
+         Peta ini peta fiksi Kota Hanasaki (kota di dalam cerita game),
+         digambar sebagai ilustrasi kota, bukan peta wilayah nyata. */
+      /* Posisi pin diatur berjauhan mengikuti kawasan kota (bukit sekolah di
+         kanan atas, taman di tengah, kawasan toko, lalu lingkungan rumah &
+         stasiun di bawah) supaya ikon tidak tumpang tindih di layar HP. */
+      var LOCATIONS = [
+        {id:'festival', icon:'🎆', cat:'festival', name:'Area Festival Sakura', x:20, y:17, desc:'Halaman luas di sekitar pohon sakura raksasa tempat Festival Sakura digelar: lampion, stand makanan, dan kembang api di malam terakhir.', act:'Aktivitas & event: Quest terakhir — malam festival & undangan menonton kembang api.'},
+        {id:'library', icon:'📖', cat:'school', name:'Perpustakaan', x:55, y:21, desc:'Perpustakaan tenang di sisi sekolah, dijaga oleh Yuki. Berbau kertas tua dan jadi tempat paling aman saat hujan turun.', act:'Aktivitas & event: rekomendasi novel fantasi, Event Hujan Sore, membaca cerita tulisan Yuki.'},
+        {id:'school', icon:'🏫', cat:'school', name:'SMA Hanasaki', x:83, y:17, desc:'Sekolahmu di atas bukit. Dari gerbangnya, seluruh Kota Hanasaki dan deretan sakura terlihat jelas.', act:'Aktivitas & event: hari pertama sekolah, kelas, persiapan festival, atap sekolah saat senja.'},
+        {id:'taman', icon:'🌳', cat:'nature', name:'Taman Sakura', x:32, y:36, desc:'Taman di tengah kota dengan pohon sakura terbesar, kolam, dan bangku-bangku untuk bersantai. Stand festival mulai dibangun di sini.', act:'Aktivitas & event: Event Taman Sakura — pasang lampion, baca buku, atau jogging sore.'},
+        {id:'field', icon:'🏃', cat:'sport', name:'Lapangan Lari', x:86, y:38, desc:'Lintasan lari kebanggaan klub atletik. Di sinilah Aoi berlatih setiap pagi dan sore.', act:'Aktivitas & event: tantangan lari Aoi, latihan interval, Event Lomba Antar Sekolah.'},
+        {id:'shop', icon:'🍞', cat:'food', name:'Kafe & Toko Melon Pan', x:58, y:47, desc:'Kafe kecil langganan Sakura. Melon pan-nya selalu habis sebelum sore — kecuali satu yang disisihkan untuk orang tertentu.', act:'Aktivitas & event: Event Melon Pan Terakhir, jajan sepulang sekolah.'},
+        {id:'home_sakura', icon:'🌸', cat:'home', name:'Rumah Sakura', x:15, y:59, desc:'Rumah Sakura Hanami, tepat di sebelah rumahmu. Pagarnya selalu dihias bunga, dan dari dapurnya sering tercium bau melon pan.', act:'Aktivitas & event: sambutan tetangga, mengantar melon pan, berangkat sekolah bareng.'},
+        {id:'home_yuki', icon:'📚', cat:'home', name:'Rumah Yuki', x:43, y:61, desc:'Rumah Yuki Shiraishi yang tenang di ujung jalan. Dari jendelanya terlihat rak-rak buku yang tinggi.', act:'Aktivitas & event: mengembalikan buku, mengantar catatan cerita (terbuka lewat cerita perpustakaan).'},
+        {id:'home_aoi', icon:'👟', cat:'home', name:'Rumah Aoi', x:74, y:66, desc:'Rumah Aoi Midori. Sepasang sepatu lari selalu tergeletak rapi di terasnya — tanda sang kapten tidak pernah benar-benar berhenti latihan.', act:'Aktivitas & event: latihan pagi, mengantar minuman setelah lomba (terbuka lewat cerita lapangan).'},
+        {id:'station', icon:'🚉', cat:'transit', name:'Stasiun Hanasaki', x:12, y:88, desc:'Stasiun kecil tempat kamu pertama kali tiba di Kota Hanasaki dengan koper di tangan.', act:'Event: Quest 1 — Kedatangan & awal perjalanan.'},
+        {id:'home_user', icon:'🏠', cat:'home', name:'Rumah Kamu — Rumah Barumu', x:38, y:88, desc:'Rumah kecil di lingkungan sakura tempat kamu tinggal sejak pindah ke Hanasaki. Semua kardus pindahanmu ada di sini.', act:'Aktivitas & event: beres-beres pindahan, malam pertama, berangkat sekolah tiap pagi.'}
+      ];
+      var QUESTS = [
+        {n:1, title:'Pindah ke Kota Hanasaki', loc:'station', locName:'Stasiun Hanasaki', desc:'Tiba di Stasiun Hanasaki dan temukan rumah barumu mengikuti peta kota.'},
+        {n:2, title:'Rumah Baru & Tetangga Pertama', loc:'home_user', locName:'Rumah Kamu', desc:'Beres-beres rumah baru dan sambut tetangga pertamamu, Sakura dari rumah sebelah.'},
+        {n:3, title:'Hari Pertama di SMA Hanasaki', loc:'school', locName:'SMA Hanasaki', desc:'Berangkat melewati jalan sakura dan masuk sekolah untuk pertama kalinya.'},
+        {n:4, title:'Tugas Pertama: Lampion Festival', loc:'school', locName:'Gerbang Sekolah', desc:'Bantu Sakura membawa kotak lampion persiapan Festival Sakura.'},
+        {n:5, title:'Sudut Perpustakaan', loc:'library', locName:'Perpustakaan', desc:'Kunjungi perpustakaan sekolah dan temui Yuki, penjaganya.'},
+        {n:6, title:'Lintasan Pertama', loc:'field', locName:'Lapangan Lari', desc:'Jawab tantangan balapan satu putaran dari Aoi, kapten klub atletik.'},
+        {n:7, title:'Persiapan Festival Dimulai', loc:'taman', locName:'Ruang Kelas & Taman Sakura', desc:'Rapikan daftar stand festival bersama Sakura, lalu mampir ke Taman Sakura saat senja.'},
+        {n:8, title:'Cerita, Latihan & Kantin', loc:'library', locName:'Perpustakaan · Lapangan · Kantin', desc:'Dengarkan cerita favorit Yuki, temani latihan Aoi, dan dengarkan isi hati Sakura di kantin.'},
+        {n:9, title:'Event Khusus: Catatan, Hujan & Senja di Atap', loc:'library', locName:'Perpustakaan & Atap Sekolah', desc:'Baca cerita tulisan Yuki, terjebak hujan bersamanya, lalu dukung Aoi di atap saat senja.'},
+        {n:10, title:'Lomba & Malam Festival Sakura', loc:'festival', locName:'Lapangan & Area Festival', desc:'Dukung Aoi di lomba antar sekolah, lalu ajak seseorang menonton kembang api di malam festival.'}
+      ];
+      var EVENTS = [
+        {name:'🚉 Event Kedatangan', where:'Stasiun Hanasaki · Quest 1', desc:'Kamu tiba di kota baru dengan koper dan alamat rumah di saku. Awal dari segalanya.'},
+        {name:'🍞 Event Tetangga Pertama', where:'Rumah Kamu · Quest 2', desc:'Sakura dari rumah sebelah datang membawa melon pan sambutan untuk penghuni baru.'},
+        {name:'🌳 Event Taman Sakura', where:'Taman Sakura · Quest 7', desc:'Sore bebas di taman: bantu pasang lampion, baca buku di bangku, atau jogging — pilihanmu menentukan siapa yang makin dekat.'},
+        {name:'🌧️ Event Hujan Sore', where:'Perpustakaan · Quest 9', desc:'Hujan deras membuatmu terjebak berdua dengan Yuki di perpustakaan yang sepi.'},
+        {name:'🦵 Event Kram di Lapangan', where:'Lapangan Lari · Quest 8', desc:'Kaki Aoi kram di tengah latihan interval. Kapten yang gengsi itu akhirnya butuh bantuanmu.'},
+        {name:'🍞 Event Melon Pan di Kantin', where:'Kantin · Quest 8', desc:'Sakura menatap melon pan tanpa memakannya — ketua OSIS itu diam-diam ingin jadi pengunjung festival biasa.'},
+        {name:'🌇 Event Senja di Atap', where:'Atap Sekolah · Quest 9', desc:'Aoi mengaku takut kalah dan berhenti jadi kapten. Kata-katamu di atap akan ia ingat di garis start.'},
+        {name:'🏆 Event Lomba Antar Sekolah', where:'Lapangan Lari · Quest 10', desc:'Aoi berlomba membawa nama sekolah. Teriakanmu dari tribun bisa mengubah hasil lomba.'},
+        {name:'🎆 Event Kembang Api Festival', where:'Area Festival · Quest 10', desc:'Malam terakhir: satu undangan, di bawah pohon sakura besar, menentukan ending ceritamu.'}
+      ];
+      /* Quest & event yang aktif di tiap adegan */
+      var NODE_META = {
+        start:{q:1, ev:'Event Khusus — Kedatangan di Stasiun Hanasaki'},
+        pindah1:{q:1}, pindah2:{q:2}, pindah3:{q:2, ev:'Event Khusus — Tetangga Pertama'},
+        keliling:{q:2}, malam:{q:2}, berangkat:{q:3},
+        s1:{q:4}, s2:{q:5}, y1:{q:5}, y2:{q:6}, a1:{q:6},
+        a2:{q:7}, taman:{q:7, ev:'Event Khusus — Sore di Taman Sakura'},
+        s3:{q:8}, y3:{q:8, ev:'Event Khusus — Kram di Lapangan'}, a3:{q:8, ev:'Event Khusus — Melon Pan di Kantin'},
+        s4:{q:9}, hujan:{q:9, ev:'Event Khusus — Hujan Sore di Perpustakaan'}, y4:{q:9, ev:'Event Khusus — Senja di Atap Sekolah'},
+        lomba:{q:10, ev:'Event Khusus — Lomba Antar Sekolah'}, a4:{q:10}, final:{q:10, ev:'Event Khusus — Malam Festival Sakura'}
+      };
+      /* Ilustrasi Kota Hanasaki: bukit sekolah, alun-alun festival, taman &
+         kolam, kawasan toko, lingkungan perumahan, rel stasiun, dan sungai. */
+      var MAP_SVG = '<svg viewBox="0 0 800 520" preserveAspectRatio="none" aria-hidden="true">'
+        + '<rect width="800" height="520" fill="#d9efdc"/>'
+        /* bukit sekolah kanan atas */
+        + '<path d="M430 0 L800 0 L800 150 Q640 105 520 128 Q450 140 430 90 Z" fill="#b7dfba"/>'
+        + '<path d="M430 0 L800 0 L800 60 Q620 30 430 55 Z" fill="#a5d3ab"/>'
+        /* alun-alun festival kiri atas */
+        + '<ellipse cx="160" cy="78" rx="140" ry="62" fill="#f6e3c8"/>'
+        + '<ellipse cx="160" cy="78" rx="95" ry="40" fill="#efd3ae"/>'
+        /* taman tengah */
+        + '<rect x="130" y="140" width="270" height="130" rx="26" fill="#aedeB2"/>'
+        + '<ellipse cx="255" cy="215" rx="58" ry="27" fill="#9fd3ee"/>'
+        /* lapangan olahraga kanan */
+        + '<rect x="600" y="150" width="185" height="105" rx="20" fill="#b7dfba"/>'
+        + '<ellipse cx="692" cy="202" rx="72" ry="40" fill="#e8a58c"/>'
+        + '<ellipse cx="692" cy="202" rx="52" ry="26" fill="#cdeccb"/>'
+        + '<ellipse cx="692" cy="202" rx="62" ry="33" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="7 6"/>'
+        /* jalan-jalan kota */
+        + '<path d="M0 292 L800 292" stroke="#f2e3bb" stroke-width="30"/>'
+        + '<path d="M0 292 L800 292" stroke="#ffffff" stroke-width="3" stroke-dasharray="16 14" opacity=".8"/>'
+        + '<path d="M0 428 L800 428" stroke="#f2e3bb" stroke-width="28"/>'
+        + '<path d="M0 428 L800 428" stroke="#ffffff" stroke-width="3" stroke-dasharray="16 14" opacity=".8"/>'
+        + '<path d="M428 130 L428 428" stroke="#f2e3bb" stroke-width="24"/>'
+        + '<path d="M428 130 L428 428" stroke="#ffffff" stroke-width="3" stroke-dasharray="14 12" opacity=".8"/>'
+        + '<path d="M560 428 Q580 260 660 120" stroke="#f2e3bb" stroke-width="20" fill="none"/>'
+        + '<path d="M120 428 Q150 340 255 285" stroke="#f7e9c4" stroke-width="14" fill="none"/>'
+        /* gedung sekolah di bukit */
+        + '<g><rect x="612" y="52" width="108" height="52" fill="#fdf6ec" stroke="#d9b98c" stroke-width="2"/>'
+        + '<path d="M604 52 L666 22 L728 52 Z" fill="#c96f4a"/>'
+        + '<rect x="656" y="80" width="20" height="24" fill="#a5714f"/>'
+        + '<rect x="624" y="62" width="14" height="14" fill="#a8d8f0"/><rect x="646" y="62" width="14" height="14" fill="#a8d8f0"/><rect x="672" y="62" width="14" height="14" fill="#a8d8f0"/><rect x="694" y="62" width="14" height="14" fill="#a8d8f0"/>'
+        + '<rect x="660" y="8" width="3" height="16" fill="#8a6d4f"/><path d="M663 8 L678 12 L663 16 Z" fill="#f4538f"/></g>'
+        /* gedung perpustakaan */
+        + '<g><rect x="398" y="66" width="62" height="38" fill="#f3e9d8" stroke="#c9b28c" stroke-width="2"/>'
+        + '<path d="M392 66 L429 46 L466 66 Z" fill="#7d6ba8"/>'
+        + '<rect x="420" y="84" width="16" height="20" fill="#8a6d4f"/></g>'
+        /* pohon sakura raksasa festival + lampion */
+        + '<g><rect x="155" y="52" width="9" height="34" fill="#8a6d4f"/>'
+        + '<circle cx="160" cy="38" r="30" fill="#ffb9d2"/><circle cx="132" cy="48" r="20" fill="#ffc7dc"/><circle cx="188" cy="48" r="20" fill="#ffc7dc"/>'
+        + '<path d="M40 30 Q160 55 300 28" stroke="#b08968" stroke-width="2" fill="none"/>'
+        + '<circle cx="80" cy="40" r="5" fill="#ffb347"/><circle cx="130" cy="48" r="5" fill="#ff8fab"/><circle cx="185" cy="47" r="5" fill="#ffb347"/><circle cx="240" cy="39" r="5" fill="#ff8fab"/></g>'
+        /* pohon-pohon taman */
+        + '<g fill="#ffb9d2"><circle cx="170" cy="165" r="17"/><circle cx="345" cy="160" r="15"/><circle cx="365" cy="240" r="16"/><circle cx="160" cy="248" r="14"/></g>'
+        + '<g fill="#8fd0a0"><circle cx="205" cy="150" r="12"/><circle cx="320" cy="252" r="12"/><circle cx="140" cy="205" r="11"/></g>'
+        /* deretan toko kawasan niaga */
+        + '<g><rect x="452" y="238" width="42" height="30" fill="#fdeeda" stroke="#dfae7e" stroke-width="1.5"/><path d="M448 238 L473 224 L498 238 Z" fill="#e8933a"/>'
+        + '<rect x="500" y="242" width="36" height="26" fill="#eaf3fd" stroke="#9db9d9" stroke-width="1.5"/><path d="M496 242 L518 230 L540 242 Z" fill="#3a9ad9"/>'
+        + '<rect x="452" y="330" width="38" height="28" fill="#fdf3e3" stroke="#dfae7e" stroke-width="1.5"/><path d="M448 330 L471 317 L494 330 Z" fill="#c96f4a"/></g>'
+        /* blok-blok rumah lingkungan sakura */
+        + '<g stroke="#c9a189" stroke-width="1.5">'
+        + '<rect x="52" y="318" width="40" height="28" fill="#fff4e0"/><rect x="104" y="322" width="36" height="25" fill="#ffeef4"/><rect x="196" y="318" width="40" height="28" fill="#eef7ff"/><rect x="248" y="322" width="36" height="25" fill="#fff4e0"/>'
+        + '<rect x="52" y="368" width="36" height="25" fill="#eef7ff"/><rect x="196" y="368" width="40" height="26" fill="#ffeef4"/><rect x="300" y="366" width="38" height="27" fill="#fff4e0"/>'
+        + '<rect x="470" y="368" width="40" height="26" fill="#ffeef4"/><rect x="540" y="330" width="38" height="27" fill="#eef7ff"/><rect x="600" y="366" width="42" height="28" fill="#fff4e0"/><rect x="668" y="330" width="40" height="27" fill="#ffeef4"/></g>'
+        + '<g fill="#d98a68"><path d="M48 318 L72 303 L96 318 Z"/><path d="M192 318 L216 303 L240 318 Z"/><path d="M296 366 L319 351 L342 366 Z"/><path d="M596 366 L621 351 L646 366 Z"/></g>'
+        + '<g fill="#b08968"><path d="M100 322 L122 309 L144 322 Z"/><path d="M244 322 L266 309 L288 322 Z"/><path d="M466 368 L490 354 L514 368 Z"/><path d="M536 330 L559 316 L582 330 Z"/><path d="M664 330 L688 316 L712 330 Z"/><path d="M48 368 L70 355 L92 368 Z"/><path d="M192 368 L216 354 L240 368 Z"/></g>'
+        /* gedung stasiun + rel */
+        + '<g><rect x="46" y="392" width="76" height="30" fill="#f3e9d8" stroke="#b08968" stroke-width="2"/>'
+        + '<path d="M40 392 L84 372 L128 392 Z" fill="#64748b"/>'
+        + '<rect x="74" y="404" width="18" height="18" fill="#5b4a3a"/></g>'
+        + '<path d="M0 470 L340 470" stroke="#8a8f98" stroke-width="5"/>'
+        + '<path d="M0 462 L340 462" stroke="#8a8f98" stroke-width="3"/>'
+        + '<g stroke="#b08968" stroke-width="4"><path d="M14 458 L14 474"/><path d="M54 458 L54 474"/><path d="M94 458 L94 474"/><path d="M134 458 L134 474"/><path d="M174 458 L174 474"/><path d="M214 458 L214 474"/><path d="M254 458 L254 474"/><path d="M294 458 L294 474"/><path d="M334 458 L334 474"/></g>'
+        /* sungai + jembatan di bawah */
+        + '<path d="M340 520 L340 486 Q520 462 800 484 L800 520 Z" fill="#a8d8f0"/>'
+        + '<path d="M690 462 Q716 448 742 462 L742 486 Q716 474 690 486 Z" fill="#d9a066"/>'
+        /* label kawasan */
+        + '<g font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#5d7d63" opacity=".75">'
+        + '<text x="520" y="140">BUKIT HANASAKI</text>'
+        + '<text x="180" y="132">TAMAN SAKURA</text>'
+        + '<text x="52" y="312" fill="#96755a">LINGKUNGAN SAKURA</text>'
+        + '<text x="600" y="300" fill="#96755a">KAWASAN TOKO</text></g>'
+        /* kompas */
+        + '<g transform="translate(762,408)"><circle r="17" fill="#ffffff" opacity=".85"/><path d="M0 -13 L4 0 L0 13 L-4 0 Z" fill="#d6336c"/><text y="-22" text-anchor="middle" font-size="11" font-weight="800" fill="#7a4a5e">U</text></g>'
+        + '</svg>';
+
+      function buildMaps(){
+        document.querySelectorAll('.town-map').forEach(function(mapEl){
+          var which = mapEl.getAttribute('data-map');
+          mapEl.innerHTML = MAP_SVG;
+          var targetLoc = (QUESTS[(state ? state.quest : 1) - 1] || QUESTS[0]).loc;
+          if (which === 'travel' && state && state.travelLoc) targetLoc = state.travelLoc;
+          var hereMap = (which === 'travel') ? charLocations() : {};
+          LOCATIONS.forEach(function(loc){
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'map-pin cat-' + (loc.cat || 'home') + (loc.id === targetLoc ? ' quest-target' : '');
+            b.style.left = loc.x + '%'; b.style.top = loc.y + '%';
+            b.setAttribute('aria-label', loc.name);
+            b.setAttribute('data-loc', loc.id);
+            var SHORT = {station:'Stasiun', home_user:'Rumah Kamu', home_sakura:'Rumah Sakura', home_yuki:'Rumah Yuki', home_aoi:'Rumah Aoi', taman:'Taman', shop:'Kafe Melon', school:'SMA Hanasaki', library:'Perpustakaan', field:'Lapangan', festival:'Festival'};
+            var badge = document.createElement('span'); badge.className = 'pin-badge'; badge.textContent = loc.icon;
+            b.appendChild(badge);
+            /* Wajah karakter yang sedang berada di lokasi ini (khusus peta perjalanan) */
+            var present = [];
+            for (var k in hereMap){ if (hereMap[k] === loc.id) present.push(k); }
+            if (present.length){
+              var faces = document.createElement('span'); faces.className = 'pin-faces';
+              present.forEach(function(k){
+                var im = document.createElement('img'); im.className = 'pin-face'; im.src = CHAR[k].img; im.alt = CHAR[k].name; im.title = CHAR[k].name + ' sedang di sini';
+                faces.appendChild(im);
+              });
+              b.appendChild(faces);
+            }
+            var label = document.createElement('span'); label.className = 'pin-label'; label.textContent = (SHORT[loc.id] || loc.name);
+            b.appendChild(label);
+            var pointer = document.createElement('span'); pointer.className = 'pin-pointer';
+            b.appendChild(pointer);
+            b.addEventListener('click', function(){
+              mapEl.querySelectorAll('.map-pin.selected').forEach(function(p){ p.classList.remove('selected'); });
+              b.classList.add('selected');
+              if (which === 'travel') selectTravelLoc(loc);
+              else showLocDetail(which, loc);
+            });
+            mapEl.appendChild(b);
+          });
+        });
+      }
+
+      /* ============ Peta perjalanan: siapa di mana, kunjungan & pertemuan ============
+         Posisi karakter berubah mengikuti fase quest: di rumah masing-masing pada
+         awal cerita, lalu tersebar di tempat aktivitas/event mereka. */
+      function charLocations(){
+        var q = state ? state.quest : 1;
+        if (q <= 2) return {sakura:'home_sakura', yuki:'home_yuki', aoi:'home_aoi'};
+        if (q <= 4) return {sakura:'school', yuki:'home_yuki', aoi:'field'};
+        if (q === 5) return {sakura:'school', yuki:'library', aoi:'home_aoi'};
+        if (q === 6) return {sakura:'school', yuki:'library', aoi:'field'};
+        if (q === 7) return {sakura:'taman', yuki:'taman', aoi:'taman'};
+        if (q === 8) return {sakura:'shop', yuki:'library', aoi:'field'};
+        if (q === 9) return {sakura:'school', yuki:'library', aoi:'school'};
+        return {sakura:'festival', yuki:'festival', aoi:'field'};
+      }
+      var MAP_TARGETS = {
+        'berangkat':{loc:'school'}, 's3':{loc:'library'}, 's4':{loc:'library'},
+        'lomba':{loc:'field'}, 'final':{loc:'festival'}
+      };
+      var HOME_OF = {home_sakura:'sakura', home_yuki:'yuki', home_aoi:'aoi'};
+
+      function openTravelMap(nextNode){
+        if (typeof nextNode === 'string'){ state.travelNext = nextNode; }
+        var tgt = state.travelNext ? MAP_TARGETS[state.travelNext] : null;
+        state.travelLoc = tgt ? tgt.loc : (QUESTS[(state.quest || 1) - 1] || QUESTS[0]).loc;
+        updateQuestUI();
+        var mq = QUESTS[(state.quest || 1) - 1] || QUESTS[0];
+        $('mapQuestNum').textContent = mq.n + '/10';
+        $('mapQuestTitle').textContent = mq.title;
+        $('mapQuestDesc').textContent = mq.desc;
+        $('mapQuestLoc').textContent = '📍 ' + mq.locName;
+        $('btnTravelContinue').textContent = state.travelNext ? '▶ Lewati — Langsung Lanjut Cerita' : '▶ Kembali & Lanjutkan Cerita';
+        $('btnTravelBack').classList.toggle('hidden', !!state.travelNext);
+        var dbox = document.querySelector('[data-detail="travel"]');
+        if (dbox) dbox.innerHTML = '<h3>Pilih lokasi di peta</h3><p>Ketuk lencana ikon mana pun: rumah karakter untuk berkunjung, atau lokasi lain untuk melihat siapa yang sedang berada di sana. Lencana yang berdenyut adalah tujuan questmu.</p>';
+        buildMaps();
+        showScreen('map');
+      }
+
+      function selectTravelLoc(loc){
+        var box = document.querySelector('[data-detail="travel"]');
+        if (!box) return;
+        box.innerHTML = '';
+        var h = document.createElement('h3'); h.textContent = loc.icon + ' ' + loc.name;
+        var p = document.createElement('p'); p.textContent = loc.desc;
+        var a = document.createElement('p'); a.className = 'act'; a.textContent = 'Aktivitas & event: ' + loc.act.replace(/^Event: |^Aktivitas & event: /,'');
+        box.appendChild(h); box.appendChild(p); box.appendChild(a);
+
+        var hereMap = charLocations();
+        var present = [];
+        for (var k in hereMap){ if (hereMap[k] === loc.id) present.push(k); }
+
+        var hereRow = document.createElement('div'); hereRow.className = 'here-row';
+        if (present.length){
+          present.forEach(function(k){
+            var chip = document.createElement('span'); chip.className = 'here-chip';
+            var im = document.createElement('img'); im.src = CHAR[k].img; im.alt = '';
+            chip.appendChild(im); chip.appendChild(document.createTextNode(CHAR[k].name + ' sedang di sini'));
+            hereRow.appendChild(chip);
+          });
+        } else {
+          var none = document.createElement('span'); none.className = 'here-none';
+          none.textContent = 'Tidak ada karakter di sini sekarang. Cek wajah di pin lokasi lain — mereka berpindah tempat mengikuti aktivitas & event.';
+          hereRow.appendChild(none);
+        }
+        box.appendChild(hereRow);
+
+        var actions = document.createElement('div'); actions.className = 'travel-actions';
+        var isHome = !!HOME_OF[loc.id];
+        present.forEach(function(k){
+          var key = (isHome && HOME_OF[loc.id] === k ? 'home_' : 'enc_') + k + '#q' + state.quest;
+          var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn small';
+          if (state.metOnce[key]){
+            btn.textContent = '✓ Sudah mengobrol dengan ' + CHAR[k].name + ' di waktu ini';
+            btn.disabled = true; btn.style.opacity = '.6';
+          } else {
+            btn.textContent = isHome && HOME_OF[loc.id] === k
+              ? '🏠 Kunjungi ' + CHAR[k].name + ' di Rumahnya'
+              : '💬 Temui & Mengobrol dengan ' + CHAR[k].name;
+            btn.addEventListener('click', function(){ startEncounter(k, loc.id, key); });
+          }
+          actions.appendChild(btn);
+        });
+        /* Karakter pemilik rumah yang sedang pergi: beri tahu dia di mana */
+        if (isHome && present.indexOf(HOME_OF[loc.id]) < 0){
+          var owner = HOME_OF[loc.id];
+          var awayLoc = LOCATIONS.filter(function(l){ return l.id === hereMap[owner]; })[0];
+          var note = document.createElement('p'); note.className = 'act';
+          note.textContent = CHAR[owner].name + ' sedang tidak di rumah — dia lagi di ' + (awayLoc ? awayLoc.name : 'tempat lain') + '. Ketuk pin di sana untuk menemuinya!';
+          box.appendChild(note);
+        }
+        if (state.travelNext && state.travelLoc === loc.id){
+          var go = document.createElement('button'); go.type = 'button'; go.className = 'btn small';
+          go.textContent = '▶ Pergi ke Sini & Lanjutkan Cerita';
+          go.addEventListener('click', travelContinue);
+          actions.appendChild(go);
+        }
+        box.appendChild(actions);
+        box.scrollIntoView({behavior:'smooth', block:'nearest'});
+      }
+
+      function startEncounter(charKey, locId, metKey){
+        state.metOnce[metKey] = true;
+        var nodeId = (HOME_OF[locId] === charKey) ? 'visit_home_' + charKey : 'enc_' + charKey;
+        showScreen('game');
+        render(nodeId);
+      }
+
+      function travelContinue(){
+        var nx = state.travelNext;
+        state.travelNext = null; state.travelLoc = null;
+        showScreen('game');
+        if (nx) render(nx);
+      }
+      function showLocDetail(which, loc){
+        var box = document.querySelector('[data-detail="' + which + '"]');
+        if (!box) return;
+        box.innerHTML = '';
+        var h = document.createElement('h3'); h.textContent = loc.icon + ' ' + loc.name;
+        var p = document.createElement('p'); p.textContent = loc.desc;
+        var a = document.createElement('p'); a.className = 'act'; a.textContent = 'Aktivitas & event: ' + loc.act.replace(/^Event: |^Aktivitas & event: /,'');
+        box.appendChild(h); box.appendChild(p); box.appendChild(a);
+      }
+      function renderQuestLists(){
+        ['questListTitle','questListModal','questListTop'].forEach(function(id){
+          var ol = document.getElementById(id); if (!ol) return;
+          ol.innerHTML = '';
+          QUESTS.forEach(function(q){
+            var li = document.createElement('li');
+            var cur = state ? state.quest : 1;
+            if (q.n < cur) li.className = 'done'; else if (q.n === cur) li.className = 'active';
+            var num = document.createElement('span'); num.className = 'q-num'; num.textContent = q.n < cur ? '✓' : q.n;
+            var txt = document.createElement('span');
+            var b = document.createElement('b'); b.textContent = q.title + ' — ';
+            txt.appendChild(b); txt.appendChild(document.createTextNode(q.desc + ' 📍 ' + q.locName));
+            var st = document.createElement('span'); st.className = 'q-state';
+            st.textContent = q.n < cur ? 'Selesai' : (q.n === cur ? 'Aktif' : 'Nanti');
+            li.appendChild(num); li.appendChild(txt); li.appendChild(st);
+            ol.appendChild(li);
+          });
+        });
+        ['eventListTitle','eventListModal','eventListTop'].forEach(function(id){
+          var box = document.getElementById(id); if (!box) return;
+          box.innerHTML = '';
+          EVENTS.forEach(function(ev){
+            var d = document.createElement('div'); d.className = 'event-card';
+            var b = document.createElement('b'); b.textContent = ev.name;
+            var w = document.createElement('p'); w.innerHTML = ''; w.textContent = ev.where;
+            var p = document.createElement('p'); p.textContent = ev.desc;
+            d.appendChild(b); d.appendChild(w); d.appendChild(p);
+            box.appendChild(d);
+          });
+        });
+        var grid = document.getElementById('locGridTitle');
+        if (grid && !grid.children.length){
+          LOCATIONS.forEach(function(loc){
+            var c = document.createElement('button'); c.type = 'button'; c.className = 'loc-card';
+            var b = document.createElement('b'); b.textContent = loc.icon + ' ' + loc.name;
+            var sp = document.createElement('span'); sp.textContent = loc.desc + ' ' + loc.act;
+            c.appendChild(b); c.appendChild(sp);
+            c.addEventListener('click', function(){
+              showLocDetail('title', loc);
+              document.getElementById('mapPanel').scrollIntoView({behavior:'smooth', block:'start'});
+            });
+            grid.appendChild(c);
+          });
+        }
+      }
+      function updateQuestUI(){
+        var q = QUESTS[(state.quest || 1) - 1] || QUESTS[0];
+        var num = document.getElementById('questNum'); if (num) num.textContent = q.n + '/10';
+        var t = document.getElementById('questTitle'); if (t) t.textContent = q.title;
+        var d = document.getElementById('questDesc'); if (d) d.textContent = q.desc;
+        var l = document.getElementById('questLoc'); if (l) l.textContent = '📍 ' + q.locName;
+        renderQuestLists();
+        buildMaps();
+      }
+
+      /* ================= Naskah cerita =================
+         Node: {day, bg, char, who, text, next} atau {choices:[{t, fx, next, reply, rwho}]}
+         fx = perubahan poin hati, mis. {sakura:2}                         */
+      var STORY = {
+        start:{day:'Hari 0 — Kedatangan', bg:'station', who:'', text:'Kereta perlahan berhenti. “Stasiun Hanasaki… penumpang yang turun, silakan perhatikan langkah Anda.” Dengan koper di tangan dan alamat rumah baru di saku, aku melangkah keluar. Kota kecil ini — penuh pohon sakura — akan jadi rumahku mulai hari ini.', next:'pindah1'},
+        pindah1:{day:'Hari 0 — Siang', bg:'station', who:'', text:'Di depan stasiun ada papan Peta Kota Hanasaki: SMA Hanasaki di atas bukit, Taman Sakura di tengah kota, perpustakaan, lapangan, dan deretan rumah di lingkungan sakura. Rumah baruku ada di lingkungan itu. Aku menarik koperku dan mulai berjalan mengikuti peta.', next:'pindah2'},
+        pindah2:{day:'Hari 0 — Siang', bg:'home', who:'', text:'Sampai! Rumah kecil dengan pohon sakura di halaman. Di dalam, kardus-kardus pindahan menumpuk: pakaian, buku, dan seragam sekolah baru yang masih terlipat rapi. Lima hari lagi Festival Sakura digelar di kota ini — dan besok, hari pertamaku di SMA Hanasaki.', next:'pindah3'},
+        pindah3:{day:'Hari 0 — Sore', bg:'home', char:'sakura', who:'sakura', text:'Tok tok! …Halo, halo! Kamu penghuni baru rumah ini ya? Aku Sakura, rumahku tepat di sebelah! Ini melon pan buatan ibu, buat sambutan. Kalau butuh apa-apa, ketuk saja pintu rumahku!', choices:[
+          {t:'"Makasih banyak, Sakura! Aku jadi tidak sabar tinggal di sini."', fx:{sakura:2}, reply:'Yeay! Tetangga yang semangat! Besok kamu masuk SMA Hanasaki kan? Kita sekelas mungkin! Berangkat bareng ya!', next:'keliling'},
+          {t:'"Wah, repot-repot… makasih ya."', fx:{sakura:1}, reply:'Tidak repot sama sekali! Di lingkungan ini semua saling bantu. Makan melon pan-nya selagi hangat ya!', next:'keliling'},
+          {t:'"Aku lagi sibuk beres-beres, nanti saja ya."', fx:{sakura:-1}, reply:'O-oh, iya, maaf mengganggu… Melon pan-nya kutaruh di depan pintu ya. Semangat beres-beresnya…', next:'keliling'}
+        ]},
+        keliling:{day:'Hari 0 — Sore', bg:'taman', who:'', text:'Sore hari aku keliling lingkungan sambil memegang peta: di ujung jalan ada rumah Yuki yang tenang, penuh rak buku terlihat dari jendelanya. Dua rumah dari sana, rumah Aoi — sepasang sepatu lari selalu tergeletak di terasnya. Di tengah kota, Taman Sakura mulai dihias stand-stand festival. Semua tempat ini akan jadi bagian dari ceritaku.', next:'malam'},
+        malam:{day:'Hari 0 — Malam', bg:'home', who:'', text:'Malam pertama di rumah baru. Kardus sudah rapi, seragam sudah kugantung, dan tas sekolah sudah siap di dekat pintu. Dari jendela, lampu SMA Hanasaki di atas bukit terlihat berkelip. Besok… petualangan sebenarnya dimulai.', next:'MAP:berangkat'},
+        berangkat:{day:'Hari 1 — Pagi', bg:'park', who:'', text:'Kelopak sakura berjatuhan di jalan menuju gerbang SMA Hanasaki. Hari ini hari pertamaku sebagai siswa pindahan — dan lima hari lagi, Festival Sakura akan digelar.', next:'s1'},
+        s1:{day:'Hari 1 — Pagi', bg:'park', char:'sakura', who:'sakura', text:'Awas, awas! Kotak lampion ini berat— eh, kamu siswa baru itu ya? Aku Sakura, ketua OSIS. Boleh tolong pegang ujung satunya?', choices:[
+          {t:'"Tentu! Biar kubantu sampai gudang."', fx:{sakura:2}, reply:'Makasih banyak! Wah, kamu kuat juga. Berkat kamu, persiapan festival hari ini pasti lancar!', next:'s2'},
+          {t:'"Maaf, aku lagi buru-buru ke kelas."', fx:{sakura:-1}, reply:'Oh… o-oke, tidak apa-apa. Hati-hati di jalan ya…', next:'s2'},
+          {t:'"Boleh, tapi traktir melon pan ya."', fx:{sakura:1}, reply:'Hahaha, bisa aja! Oke, satu melon pan untuk penolongku. Janji!', next:'s2'}
+        ]},
+        s2:{day:'Hari 1 — Siang', bg:'library', who:'', text:'Jam istirahat. Perpustakaan sepi dan berbau kertas tua. Di sudut jendela, seorang gadis berambut perak hampir tertimbun tumpukan buku.', next:'y1'},
+        y1:{day:'Hari 1 — Siang', bg:'library', char:'yuki', who:'yuki', text:'…Ah! M-maaf, aku tidak dengar ada orang masuk. Aku Yuki… penjaga perpustakaan. Kamu… mau pinjam buku?', choices:[
+          {t:'"Novel fantasi yang bagus, ada rekomendasi?"', fx:{yuki:2}, reply:'F-fantasi? …Matamu berbinar ya waktu bilang itu. Tunggu, seri "Menara Jam Terakhir" ini… favoritku. Kamu pasti suka.', next:'y2'},
+          {t:'"Aku cuma mau numpang tidur siang."', fx:{yuki:-1}, reply:'O-oh… silakan. A-aku jaga supaya tidak ada yang mengganggu…', next:'y2'},
+          {t:'"Buku yang kamu pegang itu kelihatan menarik."', fx:{yuki:1}, reply:'I-ini? Ini kumpulan cerita pendek… biasa saja kok. …Tapi terima kasih sudah bilang begitu.', next:'y2'}
+        ]},
+        y2:{day:'Hari 2 — Pagi', bg:'field', who:'', text:'Pelajaran olahraga. Di lintasan lari, seorang gadis berambut teal berlari seperti angin — lalu berhenti tepat di depanku, napasnya teratur.', next:'a1'},
+        a1:{day:'Hari 2 — Pagi', bg:'field', char:'aoi', who:'aoi', text:'Hei, anak baru! Kamu cuma nonton saja? Aku Aoi, kapten klub atletik. Berani balapan satu putaran lawan aku?', choices:[
+          {t:'"Siapa takut? Ayo!"', fx:{aoi:2}, reply:'Hah! Nyali juga kamu! …Oke, kamu kalah, tapi larimu tidak jelek. Besok latihan bareng ya. Jangan telat!', next:'a2'},
+          {t:'"Tidak usah, aku tidak suka olahraga."', fx:{aoi:-1}, reply:'Hmph. Ya sudah, sana duduk. Penonton memang banyak.', next:'a2'},
+          {t:'"Kamu cepat banget… keren."', fx:{aoi:1}, reply:'I-itu sudah jelas! …Tapi, yah, terima kasih. Jarang ada yang bilang begitu tanpa basa-basi.', next:'a2'}
+        ]},
+        a2:{day:'Hari 2 — Sore', bg:'classroom', char:'sakura', who:'sakura', text:'Anak baru! Untung ketemu. Daftar stand festival berantakan gara-gara hujan kemarin. Aku begadang sendiri semalam, tapi masih belum rapi…', choices:[
+          {t:'"Sini, kita rapikan berdua sampai selesai."', fx:{sakura:2}, reply:'…Kamu serius? Padahal ini bukan tugasmu. …Makasih ya. Rasanya sudah lama tidak ada yang bilang "berdua" ke aku.', next:'taman'},
+          {t:'"Semangat ya, Ketua. Kamu pasti bisa!"', fx:{sakura:0}, reply:'Iya… iya, aku pasti bisa. Seperti biasa. …Sampai besok ya.', next:'taman'},
+          {t:'"Ketua OSIS kok tidak bisa mengurus ini?"', fx:{sakura:-2}, reply:'…Kamu benar juga. Maaf ya, aku memang masih kurang. Aku kerjakan lagi sendiri.', next:'taman'}
+        ]},
+        taman:{day:'Hari 2 — Senja', bg:'taman', who:'', text:'EVENT TAMAN SAKURA — Jalan pulang membawaku lewat Taman Sakura. Stand-stand festival mulai berdiri di tepi kolam, dan pohon sakura terbesar di kota ini menaungi bangku-bangku kosong. Sore ini masih luang. Apa yang kulakukan di taman?', choices:[
+          {t:'Bantu panitia memasang lampion di taman', fx:{sakura:1}, reply:'Dari kejauhan Sakura melambai senang melihat lampion taman menyala rapi. "Kamu lagi! Penyelamat festival!" serunya.', next:'MAP:s3'},
+          {t:'Duduk di bangku taman membaca buku pinjaman', fx:{yuki:1}, reply:'Angin sore membalik halaman pelan-pelan. Entah kenapa, cerita di buku ini terasa lebih hidup dibaca di bawah pohon sakura.', next:'MAP:s3'},
+          {t:'Jogging satu putaran mengelilingi taman', fx:{aoi:1}, reply:'Baru setengah putaran, langkah cepat menyusul dari belakang — Aoi, tentu saja. "Hmph, lumayan. Tapi napasmu berantakan," katanya sambil tetap berlari di sampingku sampai finis.', next:'MAP:s3'}
+        ]},
+        s3:{day:'Hari 3 — Siang', bg:'library', char:'yuki', who:'yuki', text:'Kamu datang lagi… Aku senang. Eh, m-maksudku, bukunya… Buku kemarin sudah selesai kubaca ulang. Ada bagian yang… selalu membuatku ingin menangis.', choices:[
+          {t:'"Bagian mana? Ceritakan, aku mau dengar."', fx:{yuki:2}, reply:'Kamu… benar-benar mau dengar? …Baiklah. Ini tentang penjaga menara yang akhirnya berani turun dan menemui orang yang ia tunggu bertahun-tahun.', next:'y3'},
+          {t:'"Menangis gara-gara buku? Lebay ah."', fx:{yuki:-2}, reply:'…Iya ya. Maaf, aku memang berlebihan. …Aku kembali ke rak dulu.', next:'y3'},
+          {t:'"Aku pinjam buku lanjutannya ya."', fx:{yuki:1}, reply:'B-baik! Ini jilid duanya. …Kalau sudah selesai, kita bahas bareng ya. Janji?', next:'y3'}
+        ]},
+        y3:{day:'Hari 3 — Sore', bg:'field', char:'aoi', who:'aoi', text:'Lihat, anak baru latihan beneran datang. Hari ini latihan interval. Kalau kamu menyerah di tengah, aku tidak akan— eh, kakiku…', choices:[
+          {t:'Segera menopangnya: "Kamu kram! Duduk, biar kulihat."', fx:{aoi:2}, reply:'A-aku tidak apa-apa! …Tapi, yah… terima kasih. Ternyata diperhatikan orang itu… tidak buruk juga.', next:'a3'},
+          {t:'"Kapten kok lemah?"', fx:{aoi:-2}, reply:'…Diam! Bukan urusanmu. Latihan selesai. Pulang sana!', next:'a3'},
+          {t:'"Istirahat dulu, aku belikan es krim soda."', fx:{aoi:1}, reply:'Es krim soda?! …Hmph, jangan pikir aku luluh karena es krim. …Tapi aku tidak menolak.', next:'a3'}
+        ]},
+        a3:{day:'Hari 4 — Pagi', bg:'cafe', char:'sakura', who:'sakura', text:'Di kantin, Sakura menatap melon pan di tangannya tanpa memakannya. "Kadang aku iri sama pengunjung festival. Mereka datang cuma untuk senang-senang…"', choices:[
+          {t:'"Malam terakhir, jadilah pengunjung. Aku yang jaga stand."', fx:{sakura:2}, reply:'…Eh? Kamu akan menggantikanku? …Kalau begitu, maukah kamu… jadi pengunjung bersamaku juga, sebentar saja?', next:'MAP:s4'},
+          {t:'"Namanya juga ketua, itu risikonya."', fx:{sakura:-1}, reply:'Iya… kamu benar. Ini tugasku. Maaf jadi curhat aneh-aneh.', next:'MAP:s4'},
+          {t:'"Melon pan-nya buat aku saja kalau begitu."', fx:{sakura:1}, reply:'Hahaha! Dasar. …Nih, separuh. Berbagi memang lebih enak ya.', next:'MAP:s4'}
+        ]},
+        s4:{day:'Hari 4 — Siang', bg:'library', char:'yuki', who:'yuki', text:'Yuki menyodorkan sebuah buku catatan lusuh dengan tangan gemetar. "Ini… cerita yang kutulis sendiri. Kamu orang pertama yang… boleh membacanya. Kalau jelek, jangan tertawa ya…"', choices:[
+          {t:'Membacanya serius, lalu: "Akhir ceritanya indah. Kamu berbakat."', fx:{yuki:2}, reply:'…Kamu membacanya sampai habis? Benar-benar…? …Terima kasih. Mulai sekarang, aku akan menulis tanpa sembunyi lagi.', next:'hujan'},
+          {t:'"Nanti saja kubacanya, lagi malas."', fx:{yuki:-2}, reply:'…Oh. I-iya, tentu. Maaf sudah memaksa… Lupakan saja catatannya.', next:'hujan'},
+          {t:'"Kamu nulis cerita? Tidak kusangka!"', fx:{yuki:1}, reply:'J-jangan kaget begitu… Tapi, yah… senang juga ada yang tahu sisi lain diriku.', next:'hujan'}
+        ]},
+        hujan:{day:'Hari 4 — Siang', bg:'library', char:'yuki', who:'yuki', text:'EVENT HUJAN SORE — Tiba-tiba hujan deras mengguyur kota. Aku dan Yuki terjebak di perpustakaan, hanya berdua, ditemani bunyi hujan di jendela. Yuki memeluk bukunya, lalu berbisik: "H-hujan begini… sebenarnya aku suka. Rasanya dunia jadi pelan… dan aman."', choices:[
+          {t:'"Ceritakan cerita favoritmu sampai hujan reda."', fx:{yuki:2}, reply:'…Baiklah. Tapi jangan bosan ya… — Dan untuk pertama kalinya, Yuki bercerita panjang lebar tanpa gugup, sampai hujan benar-benar reda.', next:'y4'},
+          {t:'Diam saja menatap hujan, biar hening yang bicara.', fx:{yuki:1}, reply:'Keheningan yang anehnya nyaman. Sesekali Yuki melirikku dan tersenyum kecil, lalu kembali menatap jendela.', next:'y4'},
+          {t:'"Hujan terus, pulangku bagaimana ini…"', fx:{yuki:-1}, reply:'A-ah, maaf… gara-gara menemaniku kamu jadi terjebak… P-payung di dekat pintu boleh kamu pinjam kok…', next:'y4'}
+        ]},
+        y4:{day:'Hari 4 — Sore', bg:'rooftop', char:'aoi', who:'aoi', text:'Di atap sekolah, Aoi menatap matahari terbenam. "Besok lomba lari antar sekolah… lalu festival. Kalau aku kalah besok, mungkin aku berhenti jadi kapten."', choices:[
+          {t:'"Menang atau kalah, kamu tetap Aoi yang kukenal. Aku nonton di baris depan."', fx:{aoi:2}, reply:'…Baris depan? Janji ya. Kalau kamu ada di sana, rasanya aku bisa lari lebih cepat dari biasanya.', next:'MAP:lomba'},
+          {t:'"Ya sudah, berhenti saja kalau takut kalah."', fx:{aoi:-2}, reply:'…Enak saja! Lihat besok, aku menang dan kamu yang menutup mulut!', next:'MAP:lomba'},
+          {t:'"Santai saja, yang penting ikut."', fx:{aoi:0}, reply:'Hmph, "yang penting ikut" itu bukan gayaku. Tapi… makasih sudah mencoba menenangkan.', next:'MAP:lomba'}
+        ]},
+        lomba:{day:'Hari 5 — Pagi', bg:'field', char:'aoi', who:'aoi', text:'EVENT LOMBA ANTAR SEKOLAH — Pagi hari festival, lapangan penuh penonton. Aoi berdiri di garis start, nomor dada 7, menoleh sekali ke arah tribun — mencari seseorang. Saat lomba dimulai, semua orang berteriak. Apa yang kulakukan?', choices:[
+          {t:'Berteriak paling keras: "AOI! BARIS DEPAN MENUNGGUMU!"', fx:{aoi:2}, reply:'Aoi tersentak — lalu tersenyum dan melesat. Di garis finis, ia juara pertama, dan lari pertamanya adalah… ke arah tribun. Ke arahku.', next:'a4'},
+          {t:'Mengangkat spanduk kecil bertuliskan "Kapten Pasti Bisa"', fx:{aoi:1}, reply:'Aoi melihat spanduk itu dan mendengus geli — tapi langkah terakhirnya jadi dua kali lebih cepat. Juara dua, dan ia tetap mengangkat medali ke arahku.', next:'a4'},
+          {t:'Diam saja, takut mengganggu konsentrasinya', fx:{aoi:0}, reply:'Aoi finis di posisi tiga. "Kamu datang saja aku sudah senang," katanya datar — tapi telinganya merah.', next:'a4'}
+        ]},
+        a4:{day:'Hari 5 — Sore', bg:'festival', who:'', text:'Hari festival tiba. Lampion menyala, kelopak sakura menari di udara senja. Sakura, Yuki, dan Aoi semuanya ada di halaman sekolah. Malam ini ada kembang api — dan satu undangan yang harus kupilih dengan hati.', next:'MAP:final'},
+        final:{day:'Hari 5 — Malam Festival', bg:'festival', who:'', text:'Siapa yang akan kamu ajak menonton kembang api di bawah pohon sakura besar?', choices:[
+          {t:'Ajak Sakura — ketua OSIS yang tak pernah berhenti tersenyum', fx:{}, goto:'end_sakura', reply:'', next:'end_sakura'},
+          {t:'Ajak Yuki — gadis perpustakaan yang akhirnya berani bercerita', fx:{}, goto:'end_yuki', reply:'', next:'end_yuki'},
+          {t:'Ajak Aoi — kapten atletik yang gengsinya setinggi langit', fx:{}, goto:'end_aoi', reply:'', next:'end_aoi'},
+          {t:'Tonton sendiri sambil makan takoyaki', fx:{}, goto:'end_solo', reply:'', next:'end_solo'}
+        ]},
+        /* ---- Adegan kunjungan rumah (dari ikon rumah di peta) ---- */
+        visit_home_sakura:{day:'Kunjungan — Rumah Sakura', bg:'park', char:'sakura', who:'sakura', text:'Kamu mengetuk pintu Rumah Sakura. Pintu langsung terbuka — Sakura berdiri di sana dengan celemek bergambar bunga, kaget sekaligus senang. "E-eh?! Kamu datang ke rumahku? …Masuk, masuk! Aku baru saja memanggang melon pan. Kamu orang pertama dari sekolah yang mampir ke sini, tahu!"', choices:[
+          {t:'"Melon pan buatanmu selalu paling enak. Boleh aku bantu di dapur?"', fx:{sakura:2}, reply:'Beneran mau bantu? …Baiklah, tapi awas ya, dapurku wilayah kekuasaanku! — Sore itu dapur penuh tawa, dan melon pan-nya jadi dua kali lebih enak karena dibuat berdua.', next:'__return_map__'},
+          {t:'"Aku cuma mau memastikan kamu juga istirahat, bukan cuma kerja terus."', fx:{sakura:1}, reply:'…Kamu jauh-jauh datang cuma untuk bilang itu? …Makasih. Di rumah, aku memang bisa jadi Sakura biasa — bukan Ketua OSIS. Senang ada yang tahu itu.', next:'__return_map__'},
+          {t:'"Cuma lewat saja kok, sekalian lihat-lihat lingkungan."', fx:{sakura:0}, reply:'Oh, begitu ya… Ya sudah, bawa melon pan ini untuk di jalan. Lain kali mampir beneran ya, jangan cuma lewat!', next:'__return_map__'}
+        ]},
+        visit_home_yuki:{day:'Kunjungan — Rumah Yuki', bg:'park', char:'yuki', who:'yuki', text:'Rumah Yuki tenang seperti perpustakaan mini. Setelah ketukan pelanmu, pintu terbuka sedikit — Yuki mengintip dari celah, lalu membukanya lebar dengan wajah merah. "K-kamu… datang ke rumahku? …S-silakan masuk. Maaf ya, di mana-mana buku… tapi aku senang kamu datang."', choices:[
+          {t:'"Rak bukumu luar biasa. Buku mana yang paling kamu sayang?"', fx:{yuki:2}, reply:'Yuki menarik satu novel fantasi bersampul usang dan memeluknya. "Yang ini… dibacakan Ibu waktu aku kecil." Ia lalu bercerita panjang — dan untuk sekali ini, tanpa gugup sama sekali.', next:'__return_map__'},
+          {t:'"Aku bawakan teh hangat. Kita baca bareng di teras, yuk."', fx:{yuki:1}, reply:'D-dua cangkir teh dan dua buku di teras sore… Yuki tersenyum kecil di balik bukunya. "Waktu berjalan pelan kalau begini ya… Aku suka."', next:'__return_map__'},
+          {t:'"Aku cuma mau mengembalikan sapu tanganmu yang tertinggal."', fx:{yuki:0}, reply:'A-ah, iya… terima kasih banyak sudah mengantarnya jauh-jauh. …K-kalau tidak buru-buru, tehnya diminum dulu ya…', next:'__return_map__'}
+        ]},
+        visit_home_aoi:{day:'Kunjungan — Rumah Aoi', bg:'park', char:'aoi', who:'aoi', text:'Di teras Rumah Aoi, sepatu lari berjajar rapi seperti pasukan. Kamu baru mau mengetuk ketika pintu terbuka — Aoi dengan handuk di leher, baru pulang latihan. "Hah?! Ngapain kamu di rumahku? …J-jangan bilang kamu mau menantangku lari lagi. …Masuk dulu sana, aku ambilkan minum."', choices:[
+          {t:'"Aku bawakan es krim soda. Buat kapten yang sudah latihan keras."', fx:{aoi:2}, reply:'Aoi menatap es krim soda itu, lalu merebutnya cepat-cepat supaya kamu tidak melihat wajahnya. "H-hmph! …Lumayan. Kamu memang paling tahu caranya bikin aku tidak bisa nolak."', next:'__return_map__'},
+          {t:'"Besok pagi, latihan bareng dari rumahmu. Aku jemput."', fx:{aoi:1}, reply:'Menjemput aku? Berani juga kamu. …Jam lima tepat. Telat satu menit saja, kutinggal. — Ia mengatakannya sambil tersenyum, tentu saja.', next:'__return_map__'},
+          {t:'"Cuma mau tanya rute lari pagi yang enak di kota ini."', fx:{aoi:0}, reply:'Rute? Hmph, ikuti saja jalan sakura sampai taman, lalu putari kolam dua kali. …Besok kubuktikan sendiri kalau kamu tidak percaya.', next:'__return_map__'}
+        ]},
+        /* ---- Adegan pertemuan di lokasi aktivitas / event ---- */
+        enc_sakura:{day:'Pertemuan — Di Luar Rumah', bg:'classroom', char:'sakura', who:'sakura', text:'Di tengah perjalananmu berkeliling kota, kamu menemukan Sakura sedang sibuk sendiri — membawa daftar tugas festival dan dua kantong belanjaan. "Ah, pas banget ketemu kamu di sini! Tolong pegang ini sebentar… fuh, makasih. Kamu memang selalu muncul di saat yang tepat."', choices:[
+          {t:'"Biar kubawakan sampai tujuan. Sekalian jalan bareng."', fx:{sakura:2}, reply:'Sepanjang jalan Sakura bercerita tentang rencana festivalnya tanpa henti — dan untuk sekali ini, ia tidak terlihat lelah sama sekali. "Ngobrol sama kamu bikin perjalanan terasa pendek ya…"', next:'__return_map__'},
+          {t:'"Ketua juga manusia, jangan semua ditanggung sendiri ya."', fx:{sakura:1}, reply:'Sakura terdiam sebentar, lalu tertawa kecil. "…Kamu orang pertama yang bilang begitu minggu ini. Iya, iya, aku dengar kok."', next:'__return_map__'},
+          {t:'Melambai saja dan lanjut jalan', fx:{sakura:0}, reply:'Sakura melambai balik dengan tangan penuh belanjaan — hampir menjatuhkan daftarnya. "D-dadah! Sampai ketemu di sekolah!"', next:'__return_map__'}
+        ]},
+        enc_yuki:{day:'Pertemuan — Di Luar Rumah', bg:'library', char:'yuki', who:'yuki', text:'Tanpa sengaja kamu berpapasan dengan Yuki yang sedang tenggelam dalam aktivitasnya, memeluk buku seperti biasa. Melihatmu, ia tersentak kecil lalu tersenyum malu-malu. "A-ah, kita ketemu di sini… D-dunia Hanasaki ternyata kecil ya. …Aku senang."', choices:[
+          {t:'"Temani aku sebentar? Aku mau dengar cerita buku itu."', fx:{yuki:2}, reply:'Yuki membuka bukunya dan mulai bercerita dengan suara pelan. Beberapa menit jadi setengah jam — dan tidak satu pun dari kalian ingin berhenti lebih dulu.', next:'__return_map__'},
+          {t:'"Kamu selalu membawa buku ke mana-mana ya. Itu keren."', fx:{yuki:1}, reply:'K-keren…? Biasanya orang bilang aneh… — Yuki menunduk, tapi telinganya merah dan langkahnya jadi sedikit lebih ringan di sampingmu.', next:'__return_map__'},
+          {t:'Mengangguk sopan dan melanjutkan perjalanan', fx:{yuki:0}, reply:'Yuki mengangguk balik dan kembali ke bukunya — tapi ia menoleh sekali lagi sebelum kamu berbelok di ujung jalan.', next:'__return_map__'}
+        ]},
+        enc_aoi:{day:'Pertemuan — Di Luar Rumah', bg:'field', char:'aoi', who:'aoi', text:'Langkah cepat dan napas teratur — itu pasti Aoi. Ia sedang beraktivitas di sini, serius seperti biasa, lalu menyadari keberadaanmu dan berhenti dengan dengusan khasnya. "Kamu lagi, kamu lagi. Kota ini sempit atau kamu memang sengaja mengikutiku, hah?"', choices:[
+          {t:'"Mungkin kota ini memang ingin kita sering ketemu. Ayo, satu putaran bareng."', fx:{aoi:2}, reply:'"S-sembarangan!" bentaknya — tapi ia menyesuaikan langkahnya dengan langkahmu sampai putaran selesai. "…Tidak buruk. Besok di sini lagi. Itu perintah."', next:'__return_map__'},
+          {t:'"Semangat, Kapten! Aku dukung dari sini."', fx:{aoi:1}, reply:'"Hmph, dukungan saja tidak bikin cepat." Tapi putaran berikutnya ia lalui dua detik lebih kencang — sambil melirik memastikan kamu masih menonton.', next:'__return_map__'},
+          {t:'Melambai dan membiarkannya fokus beraktivitas', fx:{aoi:0}, reply:'Aoi mengangkat satu tangan tanpa berhenti berlari. Fokusnya memang tidak main-main — itu yang membuatnya jadi kapten.', next:'__return_map__'}
+        ]}
+      };
+
+      var ENDINGS = {
+        end_sakura:{need:'sakura', title:'Ending Sakura — Di Bawah Lampion Terakhir',
+          good:'Kamu menggantikan Sakura menjaga stand, lalu menggandeng tangannya menyusuri festival sebagai pengunjung. Di bawah pohon sakura besar, kembang api pertama meledak. "Hari ini… pertama kalinya aku menikmati festival tanpa daftar tugas," bisiknya sambil tersenyum lebar. "Terima kasih sudah melihatku — bukan cuma ketuanya."',
+          normal:'Kamu mengajak Sakura menonton kembang api, tapi sepanjang malam ia masih sibuk menjawab panggilan panitia. Tetap saja, saat kembang api terakhir meledak, ia tersenyum padamu. "Maaf ya hari ini repot sekali… Tapi aku senang kamu mengajakku." Mungkin lain kali, tanpa daftar tugas di tangannya.'},
+        end_yuki:{need:'yuki', title:'Ending Yuki — Cerita yang Akhirnya Dibaca',
+          good:'Yuki datang membawa buku catatannya — kali ini tanpa tangan gemetar. Kalian duduk di bangku bawah sakura, dan ia membacakan akhir ceritanya sendiri dengan suara pelan. "Penjaga menara itu akhirnya turun," katanya, "karena ada seseorang yang mau mendengarkan ceritanya." Kembang api menyala. Yuki tersenyum — cerita berikutnya, katanya, akan tentang kalian berdua.',
+          normal:'Kamu mengajak Yuki menonton kembang api. Ia lebih banyak diam, memeluk bukunya, tapi sesekali menunjuk langit dan tersenyum kecil. "A-aku senang… di luar perpustakaan ternyata tidak semenakutkan itu." Langkah kecil — tapi langkah pertama selalu yang paling berani.'},
+        end_aoi:{need:'aoi', title:'Ending Aoi — Garis Finis yang Sebenarnya',
+          good:'Aoi memenangkan lomba siangnya — dan malamnya, ia mencarimu lebih dulu. "Baris depan, kan? Kamu menepati janji." Di bawah kembang api, gengsinya runtuh juga. "Dengar ya… besok, dan besoknya lagi, latihan bareng terus. Itu… bukan perintah kapten. Itu mauku." Ia menggenggam ujung lengan bajumu sampai kembang api terakhir padam.',
+          normal:'Kamu mengajak Aoi menonton kembang api. Ia berkomentar soal semua hal kecuali perasaannya — tapi ia tidak pulang lebih dulu, dan diam-diam membelikanmu es krim soda. "J-jangan salah paham! Ini cuma… terima kasih." Untuk seorang Aoi, itu sudah pengakuan yang sangat keras.'},
+        end_solo:{need:null, title:'Ending Sendiri — Takoyaki Tetap Enak',
+          good:'Kamu menonton kembang api sendirian dari bangku dekat stand takoyaki. Sakura melambai dari kejauhan, Yuki mengintip dari balik stand buku, dan Aoi berlari membawakan minuman. Festival ini tetap hangat — dan kelopak sakura yang jatuh di bahumu terasa seperti janji: semester masih panjang, dan cerita bisa dimulai lagi kapan saja.'}
+      };
+
+      /* ================= Mesin game ================= */
+      var state = { node:'start', quest:1, pts:{sakura:0,yuki:0,aoi:0}, log:[], auto:false, autoTimer:null, typing:null, fullText:'', done:true,
+        travelNext:null, travelLoc:null, metOnce:{}, pendingNext:null, afterReply:false, screen:'title' };
+
+      var $ = function(id){ return document.getElementById(id); };
+      var screens = { title:$('titleScreen'), game:$('gameScreen'), map:$('mapScreen'), end:$('endingScreen') };
+
+      function showScreen(name){
+        state.screen = name;
+        screens.title.classList.toggle('hidden', name!=='title');
+        screens.game.classList.toggle('hidden', name!=='game');
+        screens.map.classList.toggle('hidden', name!=='map');
+        screens.end.classList.toggle('hidden', name!=='end');
+        /* Bilah Quest & Simpan di pojok kanan atas hanya saat bermain / di peta */
+        $('cornerBar').classList.toggle('hidden', !(name==='game' || name==='map'));
+        document.body.classList.toggle('playing', name==='game');
+        window.scrollTo({top:0});
+      }
+
+      function updateHUD(){
+        $('pts-sakura').textContent = '♥ ' + state.pts.sakura;
+        $('pts-yuki').textContent = '♥ ' + state.pts.yuki;
+        $('pts-aoi').textContent = '♥ ' + state.pts.aoi;
+      }
+
+      /* Setiap adegan punya gambar latar sendiri yang sesuai lokasinya:
+         park = jalan & gerbang sekolah, classroom = ruang kelas,
+         library = perpustakaan, field = lapangan lari, cafe = kantin,
+         rooftop = atap sekolah, festival = halaman festival. */
+      var BG_KEYS = ['park','classroom','library','field','cafe','rooftop','festival','home','station','taman'];
+      function setBg(bg){
+        var el = $('stageBg');
+        el.className = 'stage-bg bg-' + (BG_KEYS.indexOf(bg) >= 0 ? bg : 'park');
+        el.innerHTML = '';
+      }
+      /* Muat semua gambar latar lebih dulu supaya pergantian adegan mulus */
+      ['img-c0c7bde010.webp','img-3ccb8fdcf7.webp','img-869d86f16b.webp','img-20ae3eed95.webp','img-c0a8a273a9.webp','img-549a6a8b78.webp','img-e894a6bab0.webp','img-4941d1ce8c.webp','img-05e77eecde.webp','img-2e56fcc7f4.webp'].forEach(function(src){
+        var im = new Image(); im.src = src;
+      });
+
+      function typeText(text){
+        clearInterval(state.typing);
+        state.fullText = text; state.done = false;
+        var el = $('dialogueText'); el.textContent = '';
+        var i = 0;
+        state.typing = setInterval(function(){
+          i++;
+          el.textContent = text.slice(0, i);
+          if (i >= text.length){ finishType(); }
+        }, 18);
+      }
+      function finishType(){
+        clearInterval(state.typing);
+        $('dialogueText').textContent = state.fullText;
+        state.done = true;
+        scheduleAuto();
+      }
+
+      function scheduleAuto(){
+        clearTimeout(state.autoTimer);
+        if (state.auto && state.done && STORY[state.node] && !STORY[state.node].choices){
+          state.autoTimer = setTimeout(advance, 1900);
+        }
+      }
+
+      function heartFx(fx){
+        var total = 0, who = null;
+        for (var k in fx){ state.pts[k] = Math.max(0, state.pts[k] + fx[k]); total += fx[k]; if (fx[k] > 0) who = k; }
+        updateHUD();
+        if (total > 0){
+          var pop = $('heartPop');
+          pop.textContent = '♥ +' + total;
+          pop.classList.remove('show'); void pop.offsetWidth; pop.classList.add('show');
+        }
+      }
+
+      function render(id){
+        /* Transisi ke peta: setelah adegan cerita, alur berhenti dulu di peta
+           kota. Dari sana pemain pergi ke pin tujuan quest untuk lanjut,
+           atau mampir menemui karakter di rumah / lokasi aktivitasnya. */
+        if (typeof id === 'string' && id.indexOf('MAP:') === 0){ openTravelMap(id.slice(4)); return; }
+        if (id === '__return_map__'){ openTravelMap(); return; }
+        state.node = id;
+        var n = STORY[id];
+        if (!n) return;
+        if (id.indexOf('end_') === 0){ showEnding(id); return; }
+        var meta = NODE_META[id] || {};
+        if (meta.q){ state.quest = meta.q; }
+        updateQuestUI();
+        var evBadge = $('eventBadge');
+        if (meta.ev){ evBadge.textContent = '✨ ' + meta.ev; evBadge.classList.remove('hidden'); }
+        else { evBadge.classList.add('hidden'); }
+        $('dayBadge').textContent = n.day || '';
+        setBg(n.bg || 'park');
+        var sprite = $('sprite');
+        if (n.char && CHAR[n.char]){
+          sprite.src = CHAR[n.char].img;
+          sprite.alt = CHAR[n.char].name;
+          sprite.classList.remove('hidden');
+        } else { sprite.classList.add('hidden'); }
+        var sp = $('speaker');
+        if (n.who && CHAR[n.who]){ sp.textContent = CHAR[n.who].name; sp.className = 'speaker'; }
+        else { sp.textContent = 'Narasi'; sp.className = 'speaker narration'; }
+        state.log.push({who: n.who ? CHAR[n.who].name : 'Narasi', text: n.text});
+        $('choices').classList.add('hidden');
+        $('choices').innerHTML = '';
+        typeText(n.text);
+        updateHUD();
+      }
+
+      function showChoices(n){
+        var box = $('choices');
+        box.innerHTML = '';
+        n.choices.forEach(function(c){
+          var b = document.createElement('button');
+          b.type = 'button'; b.textContent = c.t;
+          b.addEventListener('click', function(){ pickChoice(c); });
+          box.appendChild(b);
+        });
+        box.classList.remove('hidden');
+      }
+
+      function pickChoice(c){
+        $('choices').classList.add('hidden');
+        if (c.fx) heartFx(c.fx);
+        state.log.push({who:'Kamu', text:c.t});
+        if (c.reply){
+          var n = STORY[state.node];
+          var sp = $('speaker');
+          if (n.who && CHAR[n.who]){ sp.textContent = CHAR[n.who].name; sp.className='speaker'; }
+          state.log.push({who: n.who ? CHAR[n.who].name : 'Narasi', text:c.reply});
+          state.pendingNext = c.next;
+          typeText(c.reply);
+          state.afterReply = true;
+        } else {
+          render(c.next);
+        }
+      }
+
+      function advance(){
+        if (!state.done){ finishType(); return; }
+        if (state.afterReply){ state.afterReply = false; render(state.pendingNext); return; }
+        var n = STORY[state.node];
+        if (!n) return;
+        if (n.choices){ showChoices(n); return; }
+        if (n.next) render(n.next);
+      }
+
+      function showEnding(id){
+        var e = ENDINGS[id];
+        var good = true;
+        if (e.need){ good = state.pts[e.need] >= 6; }
+        $('endingTitle').textContent = e.title + (e.need ? (good ? ' ♥ Ending Terbaik!' : ' — Ending Biasa') : '');
+        $('endingText').textContent = e.need ? (good ? e.good : e.normal) : e.good;
+        $('endingImg').src = e.need ? CHAR[e.need].img : 'img-e894a6bab0.webp';
+        $('endingImg').alt = e.need ? CHAR[e.need].name : 'Festival Sakura di malam hari';
+        var st = $('endingStats'); st.innerHTML = '';
+        ['sakura','yuki','aoi'].forEach(function(k){
+          var s = document.createElement('span');
+          s.className = 'heart-chip';
+          s.innerHTML = '<img src="'+CHAR[k].img+'" alt="" /> '+CHAR[k].name+' <span class="pts">♥ '+state.pts[k]+'</span>';
+          st.appendChild(s);
+        });
+        showScreen('end');
+      }
+
+      function resetGame(){
+        clearTimeout(state.autoTimer); clearInterval(state.typing);
+        state.pts = {sakura:0,yuki:0,aoi:0}; state.log = []; state.afterReply = false; state.quest = 1;
+        state.travelNext = null; state.travelLoc = null; state.metOnce = {}; state.pendingNext = null; state.node = 'start';
+        updateHUD();
+        updateQuestUI();
+      }
+
+      /* JANGAN paksa layar penuh / kunci orientasi di sini.
+         requestFullscreen() + screen.orientation.lock('landscape') yang dulu
+         dipanggil saat tombol Mulai ditekan membuat halaman terkunci kaku di
+         HP Android (di dalam tampilan aplikasi): tidak bisa disentuh, ditekan,
+         atau digeser, dan tombol navigasi sistem melayang di atas konten.
+         Game sekarang berjalan normal mengikuti posisi HP apa adanya —
+         tegak maupun miring sama-sama bisa dimainkan. Fungsi di bawah hanya
+         melepas kunci layar penuh/orientasi sisa dari versi lama bila ada. */
+      function releaseScreenLock(){
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(function(){});
+          }
+          if (screen.orientation && screen.orientation.unlock) {
+            screen.orientation.unlock();
+          }
+        } catch(e) { /* tidak ada kunci yang perlu dilepas */ }
+      }
+
+      /* ================= Simpan & Muat progres =================
+         Tombol Simpan mengunduh file simpanan (JSON) berisi posisi cerita,
+         quest, poin hati, riwayat, dan kunjungan yang sudah dilakukan.
+         Tombol Muat membaca file itu kembali untuk melanjutkan permainan. */
+      var toastTimer = null;
+      function showToast(msg){
+        var t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3400);
+      }
+      function saveGame(){
+        var onMap = state.screen === 'map';
+        var data = {
+          game:'sakura-days', v:1,
+          savedAt:new Date().toISOString(),
+          node: STORY[state.node] ? state.node : 'start',
+          afterReply: !!state.afterReply,
+          pendingNext: state.pendingNext || null,
+          screen: onMap ? 'map' : 'game',
+          travelNext: state.travelNext || null,
+          quest: state.quest,
+          pts: state.pts,
+          metOnce: state.metOnce,
+          log: state.log
+        };
+        var blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = 'sakura-days-simpanan.json';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+        showToast('💾 Progres tersimpan sebagai file "sakura-days-simpanan.json". Simpan file itu — lanjutkan kapan saja lewat tombol 📂 Muat.');
+      }
+      function loadGameData(data){
+        if (!data || data.game !== 'sakura-days' || !STORY[data.node]){ showToast('⚠️ File itu bukan simpanan Sakura Days yang valid.'); return; }
+        resetGame();
+        state.pts = {sakura:+(data.pts && data.pts.sakura) || 0, yuki:+(data.pts && data.pts.yuki) || 0, aoi:+(data.pts && data.pts.aoi) || 0};
+        state.quest = Math.min(10, Math.max(1, +data.quest || 1));
+        state.metOnce = (data.metOnce && typeof data.metOnce === 'object') ? data.metOnce : {};
+        state.log = Array.isArray(data.log) ? data.log : [];
+        updateHUD(); updateQuestUI();
+        if (data.screen === 'map' && data.travelNext && STORY[data.travelNext]){
+          state.node = data.node;
+          openTravelMap(data.travelNext);
+          showToast('📂 Simpanan dimuat — kamu sedang di Peta Kota. Pergi ke pin tujuan quest untuk melanjutkan cerita!');
+          return;
+        }
+        showScreen('game');
+        render(data.node);
+        if (data.afterReply && data.pendingNext){
+          /* Simpanan dibuat saat balasan pilihan tampil: lompat ke adegan berikutnya */
+          state.afterReply = false;
+          render(data.pendingNext);
+        }
+        showToast('📂 Simpanan dimuat. Selamat datang kembali di Kota Hanasaki!');
+      }
+      function pickLoadFile(){ $('loadFile').click(); }
+
+      /* ================= Tombol-tombol ================= */
+      $('btnStart').addEventListener('click', function(){
+        resetGame();
+        showScreen('game');
+        render('start');
+      });
+      $('btnHow').addEventListener('click', function(){ $('howPanel').classList.toggle('hidden'); });
+      function openMap(){ updateQuestUI(); $('mapModal').classList.remove('hidden'); }
+      $('btnMapTitle').addEventListener('click', openMap);
+      /* Tombol Peta di dalam game membuka peta perjalanan (bisa berkunjung & bertemu karakter) */
+      $('btnMapGame').addEventListener('click', function(){ state.travelNext = null; openTravelMap(); });
+      $('btnCloseMap').addEventListener('click', function(){ $('mapModal').classList.add('hidden'); });
+      $('mapModal').addEventListener('click', function(e){ if (e.target === this) this.classList.add('hidden'); });
+      $('btnTravelContinue').addEventListener('click', function(){
+        if (state.travelNext) travelContinue();
+        else showScreen('game');
+      });
+      $('btnTravelBack').addEventListener('click', function(){ showScreen('game'); });
+      /* Bilah pojok kanan atas: Quest, Simpan, Muat */
+      $('btnQuestTop').addEventListener('click', function(){
+        updateQuestUI();
+        var q = QUESTS[(state.quest || 1) - 1] || QUESTS[0];
+        $('questModalSummary').textContent = 'Quest aktif ' + q.n + '/10: ' + q.title + ' — ' + q.desc + ' 📍 ' + q.locName;
+        var st = $('questModalHearts'); st.innerHTML = '';
+        ['sakura','yuki','aoi'].forEach(function(k){
+          var s = document.createElement('span');
+          s.className = 'heart-chip';
+          var im = document.createElement('img'); im.src = CHAR[k].img; im.alt = '';
+          s.appendChild(im); s.appendChild(document.createTextNode(' ' + CHAR[k].name + ' '));
+          var pts = document.createElement('span'); pts.className = 'pts'; pts.textContent = '♥ ' + state.pts[k];
+          s.appendChild(pts);
+          st.appendChild(s);
+        });
+        $('questModal').classList.remove('hidden');
+      });
+      $('btnCloseQuest').addEventListener('click', function(){ $('questModal').classList.add('hidden'); });
+      $('questModal').addEventListener('click', function(e){ if (e.target === this) this.classList.add('hidden'); });
+      $('btnSaveTop').addEventListener('click', saveGame);
+      $('btnLoadTop').addEventListener('click', pickLoadFile);
+      $('btnLoadTitle').addEventListener('click', pickLoadFile);
+      $('loadFile').addEventListener('change', function(){
+        var f = this.files && this.files[0];
+        this.value = '';
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function(){
+          try { loadGameData(JSON.parse(reader.result)); }
+          catch(e){ showToast('⚠️ File simpanan tidak bisa dibaca. Pastikan memilih file simpanan Sakura Days.'); }
+        };
+        reader.readAsText(f);
+      });
+      $('dialogueBox').addEventListener('click', advance);
+      $('btnNext').addEventListener('click', advance);
+      $('btnAuto').addEventListener('click', function(){
+        state.auto = !state.auto;
+        this.textContent = 'Otomatis: ' + (state.auto ? 'Nyala' : 'Mati');
+        scheduleAuto();
+      });
+      $('btnRestart').addEventListener('click', function(){ resetGame(); render('start'); });
+      $('btnAgain').addEventListener('click', function(){ resetGame(); showScreen('game'); render('start'); });
+      function goHome(){
+        releaseScreenLock();
+        showScreen('title');
+      }
+      $('btnHome').addEventListener('click', goHome);
+      $('btnHome2').addEventListener('click', goHome);
+      $('btnLog').addEventListener('click', function(){
+        var body = $('logBody'); body.innerHTML = '';
+        state.log.forEach(function(l){
+          var p = document.createElement('p');
+          p.className = 'log-line';
+          p.innerHTML = '<b></b> ';
+          p.querySelector('b').textContent = l.who + ':';
+          p.appendChild(document.createTextNode(l.text));
+          body.appendChild(p);
+        });
+        if (!state.log.length) body.innerHTML = '<p class="log-line">Belum ada percakapan.</p>';
+        $('logModal').classList.remove('hidden');
+      });
+      $('btnCloseLog').addEventListener('click', function(){ $('logModal').classList.add('hidden'); });
+      $('logModal').addEventListener('click', function(e){ if (e.target === this) this.classList.add('hidden'); });
+
+      document.querySelectorAll('[data-profile]').forEach(function(card){
+        card.addEventListener('click', function(){
+          var c = CHAR[this.getAttribute('data-profile')];
+          $('profileImg').src = c.img; $('profileImg').alt = c.name;
+          $('profileName').textContent = c.name;
+          $('profileText').textContent = c.full;
+          $('profileModal').classList.remove('hidden');
+        });
+      });
+      $('btnCloseProfile').addEventListener('click', function(){ $('profileModal').classList.add('hidden'); });
+      $('profileModal').addEventListener('click', function(e){ if (e.target === this) this.classList.add('hidden'); });
+
+      document.addEventListener('keydown', function(e){
+        if (screens.game.classList.contains('hidden')) return;
+        if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); advance(); }
+      });
+
+      releaseScreenLock();
+      updateHUD();
+      updateQuestUI();
+    </script>
+
+    <script>
+      /* ================= PWA: Install & Service Worker =================
+         Script terpisah supaya logika game di atas tidak berubah sama
+         sekali. Semua langkah dibungkus pengaman: bila browser tidak
+         mendukung PWA atau file pendamping belum ada, game tetap
+         berjalan normal tanpa pesan error. */
+      (function initPWA(){
+        var btnInstall = document.getElementById('btnInstall');
+        var installModal = document.getElementById('installModal');
+        var deferredPrompt = null;
+
+        function toast(msg){
+          if (typeof showToast === 'function') showToast(msg);
+        }
+        function isStandalone(){
+          try {
+            return window.matchMedia('(display-mode: standalone)').matches ||
+                   window.matchMedia('(display-mode: fullscreen)').matches ||
+                   window.navigator.standalone === true;
+          } catch (e) { return false; }
+        }
+        /* Sudah berjalan sebagai aplikasi ter-install: tombol tidak perlu */
+        if (isStandalone() && btnInstall) btnInstall.classList.add('hidden');
+
+        window.addEventListener('beforeinstallprompt', function(e){
+          e.preventDefault();
+          deferredPrompt = e;
+          if (btnInstall && !isStandalone()) btnInstall.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', function(){
+          deferredPrompt = null;
+          if (btnInstall) btnInstall.classList.add('hidden');
+          if (installModal) installModal.classList.add('hidden');
+          toast('🎉 Sakura Days berhasil di-install! Buka dari ikon di layar utama.');
+        });
+
+        if (btnInstall) btnInstall.addEventListener('click', function(){
+          if (deferredPrompt) {
+            /* API tawaran install Chrome (beforeinstallprompt) — bukan
+               dialog window.prompt; dipanggil lewat kurung siku supaya
+               jelas berbeda dari dialog bawaan browser. */
+            deferredPrompt['prompt']();
+            deferredPrompt.userChoice.then(function(){
+              deferredPrompt = null;
+            }).catch(function(){ deferredPrompt = null; });
+          } else if (installModal) {
+            installModal.classList.remove('hidden');
+          }
+        });
+        var btnCloseInstall = document.getElementById('btnCloseInstall');
+        if (btnCloseInstall) btnCloseInstall.addEventListener('click', function(){
+          installModal.classList.add('hidden');
+        });
+        if (installModal) installModal.addEventListener('click', function(e){
+          if (e.target === this) this.classList.add('hidden');
+        });
+
+        /* ---------- Service worker ----------
+           Utamakan sw.js di root (cakupan seluruh situs, syarat Chrome
+           menawarkan install di GitHub Pages). Keberadaannya dicek dulu
+           lewat fetch HEAD supaya tidak ada unduhan script 404; bila
+           tidak ada, pakai salinan di folder assets. */
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', function(){
+            function registerFallback(){
+              navigator.serviceWorker.register('data:application/javascript;base64,LyogPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09CiAgIFNha3VyYSBEYXlzIOKAlCBTZXJ2aWNlIFdvcmtlciAoUFdBKQogICBGaWxlIGluaSBzZW5nYWphIGRpYnVhdCBiaXNhIGJla2VyamEgZGkgZHVhIHRlbXBhdDoKICAgMS4gRGkgZGFsYW0gZm9sZGVyIGFzc2V0cy8gKGJhd2FhbiBwYWtldCBnYW1lIGluaSksIGRhbgogICAyLiBEaSByb290IHJlcG9zaXRvcnkgR2l0SHViIFBhZ2VzIChzYWxpbiBmaWxlIGluaSBrZSBzZWJlbGFoCiAgICAgIGluZGV4Lmh0bWwgc3VwYXlhIGNha3VwYW5ueWEgbWVsaXB1dGkgc2VsdXJ1aCBzaXR1cyBkYW4KICAgICAgQ2hyb21lIG1lbmF3YXJrYW4gdG9tYm9sIEluc3RhbGwpLgogICBEYWZ0YXIgZmlsZSBkaSBiYXdhaCBiZXJpc2kga2VkdWEgdmFyaWFuIGphbHVyICguLyBkYW4gLi4vCiAgIHNlcnRhIC4vYXNzZXRzLyk7IGphbHVyIHlhbmcgdGlkYWsgYWRhIGFrYW4gZGlsZXdhdGkgZGlhbS1kaWFtLgogICA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0gKi8KdmFyIENBQ0hFX05BTUUgPSAnc2FrdXJhLWRheXMtdjEnOwoKdmFyIFBSRUNBQ0hFID0gWwogICcuLycsCiAgJy4vaW5kZXguaHRtbCcsCiAgJy4uLycsCiAgJy4uL2luZGV4Lmh0bWwnLAogICcuL21hbmlmZXN0Lmpzb24nLAogICcuL2Fzc2V0cy9tYW5pZmVzdC5qc29uJywKICAnLi9zYWt1cmEud2VicCcsCiAgJy4vYXNzZXRzL3Nha3VyYS53ZWJwJywKICAnLi95dWtpLndlYnAnLAogICcuL2Fzc2V0cy95dWtpLndlYnAnLAogICcuL2FvaS53ZWJwJywKICAnLi9hc3NldHMvYW9pLndlYnAnLAogICcuL2Zlc3RpdmFsLndlYnAnLAogICcuL2Fzc2V0cy9mZXN0aXZhbC53ZWJwJywKICAnLi9iZy1zdHJlZXQud2VicCcsCiAgJy4vYXNzZXRzL2JnLXN0cmVldC53ZWJwJywKICAnLi9iZy1jbGFzc3Jvb20ud2VicCcsCiAgJy4vYXNzZXRzL2JnLWNsYXNzcm9vbS53ZWJwJywKICAnLi9iZy1saWJyYXJ5LndlYnAnLAogICcuL2Fzc2V0cy9iZy1saWJyYXJ5LndlYnAnLAogICcuL2JnLWZpZWxkLndlYnAnLAogICcuL2Fzc2V0cy9iZy1maWVsZC53ZWJwJywKICAnLi9iZy1jYWZlLndlYnAnLAogICcuL2Fzc2V0cy9iZy1jYWZlLndlYnAnLAogICcuL2JnLXJvb2Z0b3Aud2VicCcsCiAgJy4vYXNzZXRzL2JnLXJvb2Z0b3Aud2VicCcsCiAgJy4vYmctaG9tZS53ZWJwJywKICAnLi9hc3NldHMvYmctaG9tZS53ZWJwJywKICAnLi9iZy1zdGF0aW9uLndlYnAnLAogICcuL2Fzc2V0cy9iZy1zdGF0aW9uLndlYnAnLAogICcuL2JnLXRhbWFuLndlYnAnLAogICcuL2Fzc2V0cy9iZy10YW1hbi53ZWJwJywKICAnLi9pY29uLTE5Mi5wbmcnLAogICcuL2Fzc2V0cy9pY29uLTE5Mi5wbmcnLAogICcuL2ljb24tNTEyLnBuZycsCiAgJy4vYXNzZXRzL2ljb24tNTEyLnBuZycsCiAgJy4vaWNvbi1tYXNrYWJsZS01MTIucG5nJywKICAnLi9hc3NldHMvaWNvbi1tYXNrYWJsZS01MTIucG5nJywKICAnLi9hcHBsZS10b3VjaC1pY29uLnBuZycsCiAgJy4vYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nJwpdOwoKdmFyIElOREVYX0NBTkRJREFURVMgPSBbJy4vaW5kZXguaHRtbCcsICcuLi9pbmRleC5odG1sJywgJy4vJywgJy4uLyddOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEVfTkFNRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKAogICAgICAgIFBSRUNBQ0hFLm1hcChmdW5jdGlvbiAodXJsKSB7CiAgICAgICAgICByZXR1cm4gY2FjaGUuYWRkKHVybCkuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBqYWx1ciB0aWRhayBhZGE6IGxld2F0aSAqLyB9KTsKICAgICAgICB9KQogICAgICApOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7CiAgICAgIHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7CiAgICB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdhY3RpdmF0ZScsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50LndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoCiAgICAgICAga2V5cy5tYXAoZnVuY3Rpb24gKGtleSkgewogICAgICAgICAgaWYgKGtleSAhPT0gQ0FDSEVfTkFNRSkgcmV0dXJuIGNhY2hlcy5kZWxldGUoa2V5KTsKICAgICAgICB9KQogICAgICApOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7CiAgICAgIHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsKICAgIH0pCiAgKTsKfSk7CgpmdW5jdGlvbiBjYWNoZWRJbmRleCgpIHsKICB2YXIgY2hhaW4gPSBQcm9taXNlLnJlc29sdmUobnVsbCk7CiAgSU5ERVhfQ0FORElEQVRFUy5mb3JFYWNoKGZ1bmN0aW9uICh1cmwpIHsKICAgIGNoYWluID0gY2hhaW4udGhlbihmdW5jdGlvbiAoZm91bmQpIHsKICAgICAgaWYgKGZvdW5kKSByZXR1cm4gZm91bmQ7CiAgICAgIHJldHVybiBjYWNoZXMubWF0Y2godXJsLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KTsKICAgIH0pOwogIH0pOwogIHJldHVybiBjaGFpbjsKfQoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIGZ1bmN0aW9uIChldmVudCkgewogIHZhciByZXEgPSBldmVudC5yZXF1ZXN0OwogIGlmIChyZXEubWV0aG9kICE9PSAnR0VUJykgcmV0dXJuOwoKICBldmVudC5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChyZXEsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICBpZiAoaGl0KSByZXR1cm4gaGl0OwogICAgICByZXR1cm4gZmV0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICB0cnkgewogICAgICAgICAgdmFyIHVybCA9IG5ldyBVUkwocmVxLnVybCk7CiAgICAgICAgICBpZiAodXJsLm9yaWdpbiA9PT0gc2VsZi5sb2NhdGlvbi5vcmlnaW4gJiYgcmVzICYmIHJlcy5zdGF0dXMgPT09IDIwMCkgewogICAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRV9OQU1FKS50aGVuKGZ1bmN0aW9uIChjYWNoZSkgeyBjYWNoZS5wdXQocmVxLCBjb3B5KTsgfSk7CiAgICAgICAgICB9CiAgICAgICAgfSBjYXRjaCAoZSkgeyAvKiBhYmFpa2FuICovIH0KICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7CiAgICAgICAgaWYgKHJlcS5tb2RlID09PSAnbmF2aWdhdGUnKSB7CiAgICAgICAgICByZXR1cm4gY2FjaGVkSW5kZXgoKS50aGVuKGZ1bmN0aW9uIChpZHgpIHsKICAgICAgICAgICAgaWYgKGlkeCkgcmV0dXJuIGlkeDsKICAgICAgICAgICAgcmV0dXJuIG5ldyBSZXNwb25zZSgnU2FrdXJhIERheXMgc2VkYW5nIG9mZmxpbmUgZGFuIGJlbHVtIHRlcnNpbXBhbiBkaSBwZXJhbmdrYXQgaW5pLicsIHsKICAgICAgICAgICAgICBzdGF0dXM6IDUwMywKICAgICAgICAgICAgICBoZWFkZXJzOiB7ICdDb250ZW50LVR5cGUnOiAndGV4dC9wbGFpbjsgY2hhcnNldD11dGYtOCcgfQogICAgICAgICAgICB9KTsKICAgICAgICAgIH0pOwogICAgICAgIH0KICAgICAgICByZXR1cm4gbmV3IFJlc3BvbnNlKCcnLCB7IHN0YXR1czogNTA0IH0pOwogICAgICB9KTsKICAgIH0pCiAgKTsKfSk7Cg==').catch(function(){ /* PWA tidak aktif, game tetap jalan */ });
+            }
+            try {
+              fetch('sw.js', { method: 'HEAD' }).then(function(res){
+                if (res && res.ok) {
+                  navigator.serviceWorker.register('sw.js').catch(registerFallback);
+                } else {
+                  registerFallback();
+                }
+              }).catch(registerFallback);
+            } catch (e) { registerFallback(); }
+          });
+        }
+
+        /* ---------- Unduh file pendamping untuk GitHub Pages ---------- */
+        function downloadBlob(blob, filename){
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function(){
+            URL.revokeObjectURL(a.href);
+            a.remove();
+          }, 400);
+        }
+        var btnSw = document.getElementById('btnDownloadSw');
+        if (btnSw) btnSw.addEventListener('click', function(){
+          fetch('data:application/javascript;base64,LyogPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09CiAgIFNha3VyYSBEYXlzIOKAlCBTZXJ2aWNlIFdvcmtlciAoUFdBKQogICBGaWxlIGluaSBzZW5nYWphIGRpYnVhdCBiaXNhIGJla2VyamEgZGkgZHVhIHRlbXBhdDoKICAgMS4gRGkgZGFsYW0gZm9sZGVyIGFzc2V0cy8gKGJhd2FhbiBwYWtldCBnYW1lIGluaSksIGRhbgogICAyLiBEaSByb290IHJlcG9zaXRvcnkgR2l0SHViIFBhZ2VzIChzYWxpbiBmaWxlIGluaSBrZSBzZWJlbGFoCiAgICAgIGluZGV4Lmh0bWwgc3VwYXlhIGNha3VwYW5ueWEgbWVsaXB1dGkgc2VsdXJ1aCBzaXR1cyBkYW4KICAgICAgQ2hyb21lIG1lbmF3YXJrYW4gdG9tYm9sIEluc3RhbGwpLgogICBEYWZ0YXIgZmlsZSBkaSBiYXdhaCBiZXJpc2kga2VkdWEgdmFyaWFuIGphbHVyICguLyBkYW4gLi4vCiAgIHNlcnRhIC4vYXNzZXRzLyk7IGphbHVyIHlhbmcgdGlkYWsgYWRhIGFrYW4gZGlsZXdhdGkgZGlhbS1kaWFtLgogICA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0gKi8KdmFyIENBQ0hFX05BTUUgPSAnc2FrdXJhLWRheXMtdjEnOwoKdmFyIFBSRUNBQ0hFID0gWwogICcuLycsCiAgJy4vaW5kZXguaHRtbCcsCiAgJy4uLycsCiAgJy4uL2luZGV4Lmh0bWwnLAogICcuL21hbmlmZXN0Lmpzb24nLAogICcuL2Fzc2V0cy9tYW5pZmVzdC5qc29uJywKICAnLi9zYWt1cmEud2VicCcsCiAgJy4vYXNzZXRzL3Nha3VyYS53ZWJwJywKICAnLi95dWtpLndlYnAnLAogICcuL2Fzc2V0cy95dWtpLndlYnAnLAogICcuL2FvaS53ZWJwJywKICAnLi9hc3NldHMvYW9pLndlYnAnLAogICcuL2Zlc3RpdmFsLndlYnAnLAogICcuL2Fzc2V0cy9mZXN0aXZhbC53ZWJwJywKICAnLi9iZy1zdHJlZXQud2VicCcsCiAgJy4vYXNzZXRzL2JnLXN0cmVldC53ZWJwJywKICAnLi9iZy1jbGFzc3Jvb20ud2VicCcsCiAgJy4vYXNzZXRzL2JnLWNsYXNzcm9vbS53ZWJwJywKICAnLi9iZy1saWJyYXJ5LndlYnAnLAogICcuL2Fzc2V0cy9iZy1saWJyYXJ5LndlYnAnLAogICcuL2JnLWZpZWxkLndlYnAnLAogICcuL2Fzc2V0cy9iZy1maWVsZC53ZWJwJywKICAnLi9iZy1jYWZlLndlYnAnLAogICcuL2Fzc2V0cy9iZy1jYWZlLndlYnAnLAogICcuL2JnLXJvb2Z0b3Aud2VicCcsCiAgJy4vYXNzZXRzL2JnLXJvb2Z0b3Aud2VicCcsCiAgJy4vYmctaG9tZS53ZWJwJywKICAnLi9hc3NldHMvYmctaG9tZS53ZWJwJywKICAnLi9iZy1zdGF0aW9uLndlYnAnLAogICcuL2Fzc2V0cy9iZy1zdGF0aW9uLndlYnAnLAogICcuL2JnLXRhbWFuLndlYnAnLAogICcuL2Fzc2V0cy9iZy10YW1hbi53ZWJwJywKICAnLi9pY29uLTE5Mi5wbmcnLAogICcuL2Fzc2V0cy9pY29uLTE5Mi5wbmcnLAogICcuL2ljb24tNTEyLnBuZycsCiAgJy4vYXNzZXRzL2ljb24tNTEyLnBuZycsCiAgJy4vaWNvbi1tYXNrYWJsZS01MTIucG5nJywKICAnLi9hc3NldHMvaWNvbi1tYXNrYWJsZS01MTIucG5nJywKICAnLi9hcHBsZS10b3VjaC1pY29uLnBuZycsCiAgJy4vYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nJwpdOwoKdmFyIElOREVYX0NBTkRJREFURVMgPSBbJy4vaW5kZXguaHRtbCcsICcuLi9pbmRleC5odG1sJywgJy4vJywgJy4uLyddOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEVfTkFNRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKAogICAgICAgIFBSRUNBQ0hFLm1hcChmdW5jdGlvbiAodXJsKSB7CiAgICAgICAgICByZXR1cm4gY2FjaGUuYWRkKHVybCkuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBqYWx1ciB0aWRhayBhZGE6IGxld2F0aSAqLyB9KTsKICAgICAgICB9KQogICAgICApOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7CiAgICAgIHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7CiAgICB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdhY3RpdmF0ZScsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50LndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoCiAgICAgICAga2V5cy5tYXAoZnVuY3Rpb24gKGtleSkgewogICAgICAgICAgaWYgKGtleSAhPT0gQ0FDSEVfTkFNRSkgcmV0dXJuIGNhY2hlcy5kZWxldGUoa2V5KTsKICAgICAgICB9KQogICAgICApOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7CiAgICAgIHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsKICAgIH0pCiAgKTsKfSk7CgpmdW5jdGlvbiBjYWNoZWRJbmRleCgpIHsKICB2YXIgY2hhaW4gPSBQcm9taXNlLnJlc29sdmUobnVsbCk7CiAgSU5ERVhfQ0FORElEQVRFUy5mb3JFYWNoKGZ1bmN0aW9uICh1cmwpIHsKICAgIGNoYWluID0gY2hhaW4udGhlbihmdW5jdGlvbiAoZm91bmQpIHsKICAgICAgaWYgKGZvdW5kKSByZXR1cm4gZm91bmQ7CiAgICAgIHJldHVybiBjYWNoZXMubWF0Y2godXJsLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KTsKICAgIH0pOwogIH0pOwogIHJldHVybiBjaGFpbjsKfQoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIGZ1bmN0aW9uIChldmVudCkgewogIHZhciByZXEgPSBldmVudC5yZXF1ZXN0OwogIGlmIChyZXEubWV0aG9kICE9PSAnR0VUJykgcmV0dXJuOwoKICBldmVudC5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChyZXEsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICBpZiAoaGl0KSByZXR1cm4gaGl0OwogICAgICByZXR1cm4gZmV0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICB0cnkgewogICAgICAgICAgdmFyIHVybCA9IG5ldyBVUkwocmVxLnVybCk7CiAgICAgICAgICBpZiAodXJsLm9yaWdpbiA9PT0gc2VsZi5sb2NhdGlvbi5vcmlnaW4gJiYgcmVzICYmIHJlcy5zdGF0dXMgPT09IDIwMCkgewogICAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRV9OQU1FKS50aGVuKGZ1bmN0aW9uIChjYWNoZSkgeyBjYWNoZS5wdXQocmVxLCBjb3B5KTsgfSk7CiAgICAgICAgICB9CiAgICAgICAgfSBjYXRjaCAoZSkgeyAvKiBhYmFpa2FuICovIH0KICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7CiAgICAgICAgaWYgKHJlcS5tb2RlID09PSAnbmF2aWdhdGUnKSB7CiAgICAgICAgICByZXR1cm4gY2FjaGVkSW5kZXgoKS50aGVuKGZ1bmN0aW9uIChpZHgpIHsKICAgICAgICAgICAgaWYgKGlkeCkgcmV0dXJuIGlkeDsKICAgICAgICAgICAgcmV0dXJuIG5ldyBSZXNwb25zZSgnU2FrdXJhIERheXMgc2VkYW5nIG9mZmxpbmUgZGFuIGJlbHVtIHRlcnNpbXBhbiBkaSBwZXJhbmdrYXQgaW5pLicsIHsKICAgICAgICAgICAgICBzdGF0dXM6IDUwMywKICAgICAgICAgICAgICBoZWFkZXJzOiB7ICdDb250ZW50LVR5cGUnOiAndGV4dC9wbGFpbjsgY2hhcnNldD11dGYtOCcgfQogICAgICAgICAgICB9KTsKICAgICAgICAgIH0pOwogICAgICAgIH0KICAgICAgICByZXR1cm4gbmV3IFJlc3BvbnNlKCcnLCB7IHN0YXR1czogNTA0IH0pOwogICAgICB9KTsKICAgIH0pCiAgKTsKfSk7Cg==').then(function(res){ return res.blob(); }).then(function(blob){
+            downloadBlob(blob, 'sw.js');
+            toast('⬇️ sw.js terunduh — unggah file ini ke root repository GitHub Pages game.');
+          }).catch(function(){
+            toast('⚠️ sw.js belum bisa diunduh dari halaman ini. Ambil file sw.js dari folder assets paket game.');
+          });
+        });
+        var btnMf = document.getElementById('btnDownloadManifest');
+        if (btnMf) btnMf.addEventListener('click', function(){
+          fetch('data:application/json;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiI2ZmZjVmOCIsImNhdGVnb3JpZXMiOlsiZ2FtZXMiLCJlbnRlcnRhaW5tZW50Il0sImRlc2NyaXB0aW9uIjoiR2FtZSBhbmltZSB2aXN1YWwgbm92ZWwgZGF0aW5nIHNpbXVsYXRvciBiZXJiYWhhc2EgSW5kb25lc2lhLiBLZW5hbGkgU2FrdXJhLCBZdWtpLCBkYW4gQW9pLCBidWF0IHBpbGloYW5tdSwgZGFuIHJhaWggZW5kaW5nIHRlcmJhaWsgZGkgRmVzdGl2YWwgU2FrdXJhLiIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiaWNvbnMiOlt7InB1cnBvc2UiOiJhbnkiLCJzaXplcyI6IjE5MngxOTIiLCJzcmMiOiJpY29uLTE5Mi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6Im1hc2thYmxlIiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi1tYXNrYWJsZS01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9XSwiaWQiOiIuLi9pbmRleC5odG1sIiwibGFuZyI6ImlkIiwibmFtZSI6IlNha3VyYSBEYXlzIOKAlCBBbmltZSBWaXN1YWwgTm92ZWwgRGF0aW5nIFNpbXVsYXRvciIsIm9yaWVudGF0aW9uIjoiYW55Iiwic2NvcGUiOiIuLi8iLCJzaG9ydF9uYW1lIjoiU2FrdXJhIERheXMiLCJzdGFydF91cmwiOiIuLi9pbmRleC5odG1sIiwidGhlbWVfY29sb3IiOiIjZDYzMzZjIn0=').then(function(res){ return res.json(); }).then(function(m){
+            /* Versi root: jalur ikon diberi awalan assets/, start_url lokal */
+            var root = JSON.parse(JSON.stringify(m));
+            root.start_url = './index.html';
+            root.scope = './';
+            root.id = './index.html';
+            root.icons = root.icons.map(function(ic){
+              var c = JSON.parse(JSON.stringify(ic));
+              c.src = 'assets/' + c.src;
+              return c;
+            });
+            downloadBlob(new Blob([JSON.stringify(root, null, 2)], { type: 'application/json' }), 'manifest.json');
+            toast('⬇️ manifest.json (versi root) terunduh.');
+          }).catch(function(){
+            toast('⚠️ manifest.json belum bisa diunduh dari halaman ini. Ambil dari folder assets paket game.');
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
